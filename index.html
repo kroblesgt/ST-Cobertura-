@@ -1607,11 +1607,31 @@
 
   window.normStr = (s) => (s || '').toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   
+  // Para buscar, los números se escriben igual sin importar cómo se registraron:
+  // "III" = "3" = "tres", "2da" = "2", etc. Así "terrazas 3" encuentra "TERRAZAS III".
+  const NUM_PALABRAS = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12,
+      primera: 1, primero: 1, segunda: 2, segundo: 2, tercera: 3, tercero: 3, cuarta: 4, cuarto: 4, quinta: 5, quinto: 5 };
+  const ROMANO = /^(xl|l?x{0,3})(ix|iv|v?i{0,3})$/;
+  const romanoANum = (r) => { const v = { i: 1, v: 5, x: 10, l: 50 }; let n = 0; for (let i = 0; i < r.length; i++) { const a = v[r[i]], b = v[r[i + 1]] || 0; n += a < b ? -a : a; } return n; };
+  const normToken = (t) => {
+      if (ROMANO.test(t) && t) return String(romanoANum(t));
+      if (NUM_PALABRAS[t]) return String(NUM_PALABRAS[t]);
+      const ord = t.match(/^(\d+)(ra|ro|da|do|er|era|ta|to|va|vo|na|no|ma|mo|a|o)$/); if (ord) return ord[1]; // 2da, 1ra, 3er, 5ta
+      if (/^0+\d+$/.test(t)) return String(parseInt(t, 10)); // "zona 08" = "zona 8"
+      return t;
+  };
+  window.normBusq = (s) => window.normStr(s).replace(/[^a-z0-9ñ]+/g, ' ').trim().split(' ').map(normToken).join(' ');
   window.matchSearch = (rawText, rawQuery) => {
       if (!rawQuery) return true;
-      const text = window.normStr(rawText);
+      const plain = window.normStr(rawText), text = ' ' + window.normBusq(rawText) + ' ';
       const terms = window.normStr(rawQuery).split(' ').filter(t => t.trim() !== '');
-      return terms.every(t => text.includes(t));
+      return terms.every(t => {
+          const n = window.normBusq(t); if (!n) return plain.includes(t);
+          // Números cortos (1 o 2 cifras), romanos y números en palabra deben coincidir completos:
+          // "3" encuentra "3", "III" o "tres", pero no "13", "30" ni "B3". Números largos (teléfonos, códigos) se buscan como antes.
+          if (/^\d{1,2}$/.test(n)) return text.includes(' ' + n + ' ');
+          return plain.includes(t) || text.includes(n);
+      });
   };
 
   window.onload = () => { 
