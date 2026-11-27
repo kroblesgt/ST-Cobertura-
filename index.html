@@ -225,6 +225,13 @@
   .perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; background: #eef3f8; padding: 15px; border-radius: 6px; border: 1px solid var(--border-soft);}
   .perm-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--blue); font-weight: 500;}
   .perm-item input { cursor: pointer; width: 16px; height: 16px; accent-color: var(--light-blue);}
+  .ico-pick { display:grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap:6px; margin-top:6px; max-height:150px; overflow-y:auto; padding:6px; background:#f8fafc; border:1px solid var(--border-soft); border-radius:8px; }
+  .ico-pick button { height:40px; border:1.5px solid transparent; background:#fff; border-radius:8px; cursor:pointer; color:var(--blue); font-size:16px; box-shadow:0 1px 2px rgba(0,0,0,.05); transition: all .12s ease; }
+  .ico-pick button:hover { border-color: var(--light-blue); transform: translateY(-1px); }
+  .ico-pick button.sel { background: var(--light-blue); color:#fff; border-color: var(--light-blue); }
+  .ico-pick button.auto { font-size:10.5px; font-weight:700; color:var(--mid-gray); }
+  .ico-pick button.auto.sel { color:#fff; }
+  .ico-prev { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:9px; background:var(--light-blue); color:#fff; font-size:16px; margin-left:8px; vertical-align:middle; }
   .mod-list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border-soft); background: #eef3f8; border-left: 3px solid var(--light-blue); border-radius: 6px; margin-bottom: 10px;}
 
   /* 📱 RESPONSIVE MOBILE */
@@ -1093,6 +1100,11 @@
                                     <option value="talleres">Vista Red de Talleres (Buscador por marca con teléfonos)</option>
                                 </select>
                             </div>
+                            <div class="span-2">
+                                <label style="font-size:12px; font-weight:bold; color:var(--blue);">Ícono del módulo</label><span class="ico-prev" id="confModIconPrev"><i class="fa-solid fa-folder-open"></i></span>
+                                <input type="hidden" id="confModIcon" value="">
+                                <div class="ico-pick" id="confModIconPick"></div>
+                            </div>
                             <div id="divConfModCols" class="span-2">
                                 <label style="font-size:12px; font-weight:bold; color:var(--blue);">Columnas (Separadas por COMA)</label>
                                 <input id="confModCols" class="inp" placeholder="Ej: Nombre, Teléfono, Correo, Departamento">
@@ -1788,7 +1800,7 @@
           if (!window.hasPerm('view_mod_' + mod.id) || mod.vista === 'procedimientos') return;
           DB.dynData.filter(d => d.modId === mod.id).forEach(row => {
               let hay = ''; (mod.columnas || []).forEach((_, i) => hay += (row['c' + i] || '') + ' ');
-              if (window.matchSearch(hay, q)) results.push({ mod: mod.nombre, icon: 'fa-layer-group', color: 'var(--green)', tit: row.c0 || 'Sin título', sub: mod.nombre, target: 'dyn_' + mod.id });
+              if (window.matchSearch(hay, q)) results.push({ mod: mod.nombre, icon: window.iconoModulo(mod), color: 'var(--green)', tit: row.c0 || 'Sin título', sub: mod.nombre, target: 'dyn_' + mod.id });
           });
       });
       return results.slice(0, 40);
@@ -2057,7 +2069,7 @@
       const btn = document.getElementById('menuAjs' + view.charAt(0).toUpperCase() + view.slice(1)); if(btn) btn.classList.add('active');
       ['amb', 'mon', 'est', 'usr', 'rol', 'mod', 'proc', 'avi', 'col'].forEach(v => document.getElementById('ajsView' + v.charAt(0).toUpperCase() + v.slice(1)).classList.add('hidden'));
       const targetView = document.getElementById('ajsView' + view.charAt(0).toUpperCase() + view.slice(1)); if(targetView) targetView.classList.remove('hidden');
-      if(view === 'amb') { window.renderAmbCompartidosSelects(EDITING_AMB_ID || null); window.renderAdminAmbientesList(); } if(view === 'mon') window.renderAdminMonitor(); if(view === 'usr') { window.renderUserAmbienteSelect(); window.renderUserList(); } if(view === 'rol') { window.renderRoleAmbienteSelect(); window.renderRolesList(); } if(view === 'mod') { window.renderModAmbienteSelect(); window.renderSysModsList(); window.renderListaModulos(); } if(view === 'proc') { window.renderAdminProcTargetSelect(); window.renderAdminProcList(); if (!EDITING_PROC_ID) { window.renderAdminProcAmbList(); window.renderAdminProcDestinos(); } } if(view === 'avi') window.renderAdminAvisos(); if(view === 'col') window.renderColorView(); if(view === 'est') window.renderEstadisticas();
+      if(view === 'amb') { window.renderAmbCompartidosSelects(EDITING_AMB_ID || null); window.renderAdminAmbientesList(); } if(view === 'mon') window.renderAdminMonitor(); if(view === 'usr') { window.renderUserAmbienteSelect(); window.renderUserList(); } if(view === 'rol') { window.renderRoleAmbienteSelect(); window.renderRolesList(); } if(view === 'mod') { window.renderModAmbienteSelect(); window.renderIconPicker(); window.renderSysModsList(); window.renderListaModulos(); } if(view === 'proc') { window.renderAdminProcTargetSelect(); window.renderAdminProcList(); if (!EDITING_PROC_ID) { window.renderAdminProcAmbList(); window.renderAdminProcDestinos(); } } if(view === 'avi') window.renderAdminAvisos(); if(view === 'col') window.renderColorView(); if(view === 'est') window.renderEstadisticas();
   };
 
   window.toggleAuthBoxes = (s) => { document.getElementById('boxLogin').classList.toggle('hidden', s); document.getElementById('boxRegister').classList.toggle('hidden', !s); };
@@ -2695,18 +2707,36 @@
       container.innerHTML = html || '<p style="font-size:12px; color:var(--mid-gray); grid-column: span 2;">No hay módulos personalizados creados.</p>';
   };
 
+  // Íconos para módulos personalizados (Font Awesome 6.4, estilo sólido)
+  const MOD_ICONOS = ['hand-holding-dollar','money-bill-wave','money-bill-transfer','sack-dollar','coins','wallet','credit-card','receipt','file-invoice-dollar','arrow-rotate-left','ticket','gift',
+      'store','cart-shopping','box','truck-fast','house-chimney','screwdriver-wrench','toolbox','gears','plug','tv','mobile-screen','laptop',
+      'headset','phone','envelope','address-book','id-card','users','user-tie','book','book-open','file-lines','clipboard-list','list-check',
+      'circle-question','circle-info','triangle-exclamation','shield-halved','award','star','bolt','chart-line','table','calendar-days','map-location-dot','globe','tags','layer-group'];
+  window.iconoModulo = function(mod) {
+      if (mod && mod.icono && /^[a-z0-9-]+$/.test(mod.icono)) return 'fa-' + mod.icono;
+      if (!mod) return 'fa-folder-open';
+      if (mod.vista === 'directorio') return 'fa-id-card'; if (mod.vista === 'html') return 'fa-globe'; if (mod.vista === 'talleres') return 'fa-store'; return 'fa-folder-open';
+  };
+  window.renderIconPicker = function() {
+      const box = document.getElementById('confModIconPick'); if (!box) return;
+      const actual = document.getElementById('confModIcon').value;
+      box.innerHTML = `<button type="button" class="auto ${actual ? '' : 'sel'}" title="Automático según la vista" onclick="window.elegirIconoMod('')">Auto</button>` +
+          MOD_ICONOS.map(n => `<button type="button" class="${actual === n ? 'sel' : ''}" title="${n}" onclick="window.elegirIconoMod('${n}')"><i class="fa-solid fa-${n}"></i></button>`).join('');
+      document.getElementById('confModIconPrev').innerHTML = `<i class="fa-solid ${window.iconoModulo({ icono: actual, vista: document.getElementById('confModVista').value })}"></i>`;
+  };
+  window.elegirIconoMod = function(n) { document.getElementById('confModIcon').value = n; window.renderIconPicker(); };
+
   window.buildDynamicTabs = function() {
     document.querySelectorAll('.tab-dyn').forEach(e => e.remove()); const container = document.getElementById('mainTabsContainer'); const tabAjustes = document.getElementById('tabAjs');
     DB.configModulos.forEach(mod => {
       const tab = document.createElement('div'); tab.className = `tab-btn tab-dyn ${CURRENT_MODULE === 'dyn_'+mod.id ? 'active' : ''}`; tab.id = 'tab_dyn_' + mod.id;
-      let ic = 'fa-folder-open'; if(mod.vista === 'directorio') ic = 'fa-id-card'; else if(mod.vista === 'html') ic = 'fa-globe'; else if(mod.vista === 'talleres') ic = 'fa-store';
-      tab.innerHTML = `<i class="fa-solid ${ic}"></i> <span>${mod.nombre}</span>`;
+      tab.innerHTML = `<i class="fa-solid ${window.iconoModulo(mod)}"></i> <span>${window.esc(mod.nombre)}</span>`;
       tab.onclick = () => window.switchModule('dyn_' + mod.id); container.insertBefore(tab, tabAjustes);
     }); window.applyPermissionsToUI(); window.initSortableTabs();
   };
 
   window.toggleModType = function() {
-      const v = document.getElementById('confModVista').value;
+      const v = document.getElementById('confModVista').value; window.renderIconPicker();
       if(v === 'html') { document.getElementById('divConfModCols').classList.add('hidden'); document.getElementById('divConfModHtml').classList.remove('hidden'); } 
       else if(v === 'procedimientos' || v === 'talleres') { document.getElementById('divConfModCols').classList.add('hidden'); document.getElementById('divConfModHtml').classList.add('hidden'); }
       else { document.getElementById('divConfModCols').classList.remove('hidden'); document.getElementById('divConfModHtml').classList.add('hidden'); }
@@ -2721,24 +2751,24 @@
       else if(vista === 'talleres') { cols = ['Taller', 'Marcas', 'Teléfonos']; }
       else if(vista !== 'html') { cols = colsRaw.split(',').map(c => c.trim()).filter(c => c !== ''); if(cols.length === 0) return alert("Debes agregar al menos una columna válida"); } else { if(!htmlCode) return alert("El código HTML no puede estar vacío"); }
       try { 
-          let payload = { nombre, vista, columnas: cols, htmlContent: htmlCode, ambienteIds };
+          let payload = { nombre, vista, columnas: cols, htmlContent: htmlCode, ambienteIds, icono: document.getElementById('confModIcon').value || null };
           if (EDITING_MOD_ID) { await updateDoc(doc(db, "modulos_config", EDITING_MOD_ID), payload); window.logAct("Módulos", "Editar", "Módulo dinámico: " + nombre); alert("¡Módulo Actualizado!"); window.cancelarEdicionModulo(); } 
-          else { await addDoc(collection(db, "modulos_config"), payload); window.logAct("Módulos", "Crear", "Módulo dinámico: " + nombre); alert("¡Módulo Creado!"); document.getElementById('confModName').value = ''; document.getElementById('confModCols').value = ''; document.getElementById('confModHtml').value = ''; window.renderModAmbienteSelect(); } 
+          else { await addDoc(collection(db, "modulos_config"), payload); window.logAct("Módulos", "Crear", "Módulo dinámico: " + nombre); alert("¡Módulo Creado!"); document.getElementById('confModName').value = ''; document.getElementById('confModCols').value = ''; document.getElementById('confModHtml').value = ''; document.getElementById('confModIcon').value = ''; window.renderIconPicker(); window.renderModAmbienteSelect(); } 
       } catch(e) { alert("Error al guardar módulo dinámico"); } 
   };
   
   window.editarModuloDinamico = function(id) { 
-      EDITING_MOD_ID = id; const mod = DB.configModulos.find(m => m.id === id); document.getElementById('confModName').value = mod.nombre; document.getElementById('confModVista').value = mod.vista; document.getElementById('confModCols').value = (mod.columnas||[]).join(', '); document.getElementById('confModHtml').value = mod.htmlContent || ''; window.toggleModType(); 
+      EDITING_MOD_ID = id; const mod = DB.configModulos.find(m => m.id === id); document.getElementById('confModName').value = mod.nombre; document.getElementById('confModVista').value = mod.vista; document.getElementById('confModCols').value = (mod.columnas||[]).join(', '); document.getElementById('confModHtml').value = mod.htmlContent || ''; document.getElementById('confModIcon').value = mod.icono || ''; window.toggleModType(); 
       window.renderModAmbienteSelect(); window.setCheckedValues('confModAmbList', mod.ambienteIds || [window.ambKey(mod.ambienteId)]);
       const btnSave = document.getElementById('btnSaveMod'); btnSave.innerHTML = '<i class="fa-solid fa-save"></i> Guardar Cambios'; btnSave.classList.replace('btn-s', 'btn-p'); document.getElementById('btnCancelMod').classList.remove('hidden'); const container = document.querySelector('.ajs-content'); if(container) container.scrollTo({ top: 0, behavior: 'smooth' }); 
   };
-  window.cancelarEdicionModulo = function() { EDITING_MOD_ID = null; document.getElementById('confModName').value = ''; document.getElementById('confModVista').value = 'tabla'; document.getElementById('confModCols').value = ''; document.getElementById('confModHtml').value = ''; window.toggleModType(); window.renderModAmbienteSelect(); const btnSave = document.getElementById('btnSaveMod'); btnSave.innerHTML = '<i class="fa-solid fa-layer-group"></i> Generar Módulo'; btnSave.classList.replace('btn-p', 'btn-s'); document.getElementById('btnCancelMod').classList.add('hidden'); };
+  window.cancelarEdicionModulo = function() { EDITING_MOD_ID = null; document.getElementById('confModName').value = ''; document.getElementById('confModVista').value = 'tabla'; document.getElementById('confModCols').value = ''; document.getElementById('confModHtml').value = ''; document.getElementById('confModIcon').value = ''; window.toggleModType(); window.renderModAmbienteSelect(); const btnSave = document.getElementById('btnSaveMod'); btnSave.innerHTML = '<i class="fa-solid fa-layer-group"></i> Generar Módulo'; btnSave.classList.replace('btn-p', 'btn-s'); document.getElementById('btnCancelMod').classList.add('hidden'); };
   window.eliminarModuloDinamico = async function(id) { if(!confirm("¿Eliminar módulo y todos sus datos?")) return; try { const m = DB.configModulos.find(x => x.id === id); await deleteDoc(doc(db, "modulos_config", id)); const batch = writeBatch(db); DB.dynData.filter(d => d.modId === id).forEach(d => batch.delete(doc(db, "modulos_data", d.id))); TAL_RAW.filter(t => t.modId === id).forEach(t => batch.delete(doc(db, "talleres", t.id))); TAL_POL_RAW.filter(t => t.modId === id).forEach(t => batch.delete(doc(db, "talleres_politicas", t.id))); await batch.commit(); window.logAct("Módulos", "Eliminar", "Módulo dinámico: " + (m?m.nombre:'')); if (EDITING_MOD_ID === id) window.cancelarEdicionModulo(); if (CURRENT_MODULE === 'dyn_'+id) window.switchModule('cob'); } catch(e) { alert("Error al eliminar"); } };
 
   window.renderListaModulos = function() {
     let dynHtml = DB.configModulos.map(m => { 
         let desc = m.vista === 'html' ? `<i class="fa-solid fa-code"></i> Contenido HTML Personalizado` : m.vista === 'talleres' ? `<i class="fa-solid fa-store"></i> Buscador de talleres por marca (mismo formato que Red de Talleres)` : (m.columnas||[]).join(', '); 
-        return `<div class="mod-list-item"><div><b style="color:var(--blue);">${m.nombre}</b> <span style="font-size:11px;color:var(--light-blue); font-weight:bold;">(${m.vista})</span> <br><small style="color:var(--mid-gray);">${desc}</small></div><div><button onclick="window.editarModuloDinamico('${m.id}')" class="btn btn-p" style="padding: 4px 8px; font-size:11px; margin-right:5px;"><i class="fa-solid fa-pencil"></i></button><button onclick="window.eliminarModuloDinamico('${m.id}')" class="btn btn-d" style="padding: 4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button></div></div>`; 
+        return `<div class="mod-list-item"><div><b style="color:var(--blue);"><i class="fa-solid ${window.iconoModulo(m)}" style="color:var(--light-blue); width:18px; text-align:center; margin-right:4px;"></i>${window.esc(m.nombre)}</b> <span style="font-size:11px;color:var(--light-blue); font-weight:bold;">(${m.vista})</span> <br><small style="color:var(--mid-gray);">${desc}</small></div><div><button onclick="window.editarModuloDinamico('${m.id}')" class="btn btn-p" style="padding: 4px 8px; font-size:11px; margin-right:5px;"><i class="fa-solid fa-pencil"></i></button><button onclick="window.eliminarModuloDinamico('${m.id}')" class="btn btn-d" style="padding: 4px 8px; font-size:11px;"><i class="fa-solid fa-trash"></i></button></div></div>`; 
     }).join('');
     document.getElementById('listaModulosCreados').innerHTML = dynHtml || '<p style="font-size:13px; color:var(--mid-gray); padding:10px; text-align:center; background:#f8fafc; border-radius:6px; border:1px dashed #dce4ec;">Aún no has creado ningún módulo personalizado.</p>';
   };
