@@ -2748,7 +2748,7 @@
       const isHtml = CURRENT_DYN_CONFIG.vista === 'html'; const isProc = CURRENT_DYN_CONFIG.vista === 'procedimientos'; const toolsDiv = document.querySelector('#moduloDinamico .tools'); const pageDiv = document.getElementById('pageLabelDyn').parentElement; const container = document.getElementById('dynContentContainer');
       if (!isHtml && !isProc && !LOAD_STATE.dyn) { container.innerHTML = `<div class="card spinner-container"><div class="spinner"></div><div class="loading-text">Cargando registros...</div></div>`; return; }
       if (isProc && !LOAD_STATE.proc) { container.innerHTML = `<div class="card spinner-container"><div class="spinner"></div><div class="loading-text">Cargando documentos...</div></div>`; return; }
-      if (isHtml) { toolsDiv.classList.add('hidden'); pageDiv.classList.add('hidden'); container.innerHTML = `<div class="card" style="padding: 0; border:none; box-shadow:none; overflow:hidden;"><iframe id="dynHtmlFrame" style="width:100%; min-height:75vh; border:none; display:block;" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-same-origin"></iframe></div>`; const frame = document.getElementById('dynHtmlFrame'); frame.onload = () => { try { const h = frame.contentWindow.document.documentElement.scrollHeight; if(h) frame.style.height = h + 'px'; } catch(e) {} }; frame.srcdoc = CURRENT_DYN_CONFIG.htmlContent || '<p style="font-family:sans-serif; padding:20px; color:#888;">Este módulo aún no tiene contenido.</p>'; return; } else { toolsDiv.classList.remove('hidden'); if(isProc) pageDiv.classList.add('hidden'); else pageDiv.classList.remove('hidden'); }
+      if (isHtml) { toolsDiv.classList.add('hidden'); pageDiv.classList.add('hidden'); container.innerHTML = `<div class="card" style="padding: 0; border:none; box-shadow:none; overflow:hidden;"><iframe id="dynHtmlFrame" style="width:100%; min-height:75vh; border:none; display:block;" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-same-origin" allow="clipboard-write"></iframe></div>`; const frame = document.getElementById('dynHtmlFrame'); frame.onload = () => { window.autoAltoIframe(frame); }; frame.srcdoc = CURRENT_DYN_CONFIG.htmlContent || '<p style="font-family:sans-serif; padding:20px; color:#888;">Este módulo aún no tiene contenido.</p>'; return; } else { toolsDiv.classList.remove('hidden'); if(isProc) pageDiv.classList.add('hidden'); else pageDiv.classList.remove('hidden'); }
       
       const canEdit = window.hasPerm('edit_mod_' + CURRENT_DYN_CONFIG.id); 
       const isAdmin = (SESION.r === 'admin');
@@ -2883,6 +2883,26 @@
           window.cancelarEdicionAviso();
       } catch(e) { alert("Error al publicar aviso. Si subiste una imagen muy pesada, intenta con una más liviana."); }
       btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publicar Aviso';
+  };
+
+  // Ajusta el alto del iframe de los módulos HTML a su contenido, también cuando cambia (pestañas, formularios, acordeones).
+  // Así no aparece una segunda barra de scroll adentro ni queda espacio en blanco.
+  window.autoAltoIframe = function(frame) {
+      try {
+          const d = frame.contentWindow.document; if (!d || !d.body) return;
+          let n = 0, t0 = Date.now();
+          const medir = () => {
+              // Protección: si el contenido crece sin parar (ej. usa 100vh), se deja de ajustar.
+              if (Date.now() - t0 > 3000) { t0 = Date.now(); n = 0; } if (++n > 25) { if (frame._altoObs) frame._altoObs.disconnect(); return; }
+              const cs = frame.contentWindow.getComputedStyle(d.body);
+              const h = Math.ceil(d.body.getBoundingClientRect().bottom + (parseFloat(cs.marginBottom) || 0) + (d.defaultView.scrollY || 0));
+              if (h > 0 && Math.abs(frame.offsetHeight - h) > 2) frame.style.height = h + 'px';
+          };
+          medir();
+          if (frame._altoObs) frame._altoObs.disconnect();
+          if ('ResizeObserver' in frame.contentWindow) { frame._altoObs = new frame.contentWindow.ResizeObserver(medir); frame._altoObs.observe(d.body); }
+          frame.contentWindow.addEventListener('load', medir); setTimeout(medir, 600);
+      } catch(e) {}
   };
 
   window.editarAviso = function(id) {
