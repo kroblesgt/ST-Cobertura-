@@ -564,6 +564,13 @@
   @media (max-width: 1250px) { .xmas-tree { display: none; } }
   @media (max-width: 768px) { .xmas-lights i:nth-child(odd) { display: none; } body.navidad .welcome-banner { padding-top: 40px; } .xmas-toggle { top: 10px; right: 10px; } }
   @media (prefers-reduced-motion: reduce) { .xmas-lights i, .xmas-snow span, .xmas-tree .orn, .xmas-tree .star { animation: none !important; } .xmas-snow, .xmas-page-snow { display: none; } }
+  /* Barra de "versión nueva" */
+  #barVersion { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9500; background: #0a2240; color: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 12px 30px rgba(10,34,64,.35); font-size: 13.5px; max-width: calc(100vw - 24px); animation: barVerIn .35s ease; }
+  #barVersion b { font-weight: 700; }
+  #barVersion small { display: block; color: #a9c2df; font-size: 11.5px; }
+  #barVersion button { background: var(--light-blue); color: #fff; border: none; border-radius: 9px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  #barVersion button:hover { background: #0aa9ee; }
+  @keyframes barVerIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
   /* ---- Ambiente navideño permanente (discreto) en toda la intranet ---- */
   body.navidad .main-wrapper > header { position: relative; z-index: 20; overflow: visible; }
   .xmas-hdr { position: absolute; left: 0; right: 0; bottom: -13px; height: 16px; pointer-events: none; display: flex; justify-content: space-around; padding: 0 18px; z-index: 21; }
@@ -1889,6 +1896,67 @@
   };
 
 
+
+  // ================= ACTUALIZACIÓN AUTOMÁTICA (sin F5) =================
+  // Cada 3 minutos (y al volver a la pestaña) se pregunta a Vercel si la página cambió (no gasta lecturas de Firebase).
+  // Si hay versión nueva: aparece una barra con "Actualizar ahora" y, si la persona no la usa, la intranet se
+  // actualiza sola en cuanto es seguro (sin ventanas abiertas, sin estar escribiendo y tras 1 minuto sin actividad,
+  // o de inmediato si la pestaña no está a la vista). Al recargar vuelve al mismo módulo y procedimiento.
+  let VER_INICIAL = null, VER_NUEVA = false, ULTIMA_ACTIVIDAD = Date.now(), VER_TIMER = null;
+  ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { ULTIMA_ACTIVIDAD = Date.now(); }, { passive: true, capture: true }));
+  window.versionServidor = async function() {
+      const r = await fetch(location.pathname + '?vchk=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      if (!r.ok) return null; return r.headers.get('etag') || r.headers.get('last-modified');
+  };
+  window.iniciarVigilanteVersion = async function() {
+      if (!/^https?:$/.test(location.protocol) || VER_TIMER) return;
+      try { VER_INICIAL = await window.versionServidor(); } catch(e) {}
+      if (!VER_INICIAL) return;
+      const revisar = async () => { if (VER_NUEVA) return; try { const v = await window.versionServidor(); if (v && v !== VER_INICIAL) window.hayVersionNueva(); } catch(e) {} };
+      VER_TIMER = setInterval(revisar, 180000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
+  };
+  window.esSeguroActualizar = function() {
+      if (document.querySelector('.modal-backdrop:not(.hidden)') || !document.getElementById('imgViewer').classList.contains('hidden')) return false;
+      const a = document.activeElement; if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable) && a.type !== 'button') return false;
+      // En Ajustes: si hay un formulario con texto escrito (crear/editar), no se recarga para no perderlo.
+      if (CURRENT_MODULE === 'ajs' && [...document.querySelectorAll('.ajs-content input:not([type=checkbox]):not([type=hidden]):not([type=file]):not([type=radio]), .ajs-content textarea')].some(x => x.offsetParent && x.value && x.value.trim() && !/search|buscar/i.test((x.id || '') + (x.placeholder || '')))) return false;
+      return true;
+  };
+  window.hayVersionNueva = function() {
+      VER_NUEVA = true;
+      if (!document.getElementById('barVersion')) {
+          const b = document.createElement('div'); b.id = 'barVersion'; b.setAttribute('role', 'status');
+          b.innerHTML = `<span style="font-size:20px;">✨</span><div><b>Hay una versión nueva de la intranet</b><small>Se actualizará sola en cuanto no estés escribiendo.</small></div><button type="button" onclick="window.actualizarAhora()">Actualizar ahora</button>`;
+          document.body.appendChild(b);
+      }
+      setInterval(() => {
+          const oculta = document.visibilityState !== 'visible';
+          if (window.esSeguroActualizar() && (oculta || Date.now() - ULTIMA_ACTIVIDAD > 60000)) window.actualizarAhora();
+      }, 15000);
+  };
+  window.actualizarAhora = function() {
+      try {
+          const viewer = document.getElementById('procViewerContainer');
+          sessionStorage.setItem('st_volver', JSON.stringify({ mod: CURRENT_MODULE, proc: CURRENT_MODULE === 'proc' && viewer ? viewer.dataset.activeId || null : null, ts: Date.now() }));
+      } catch(e) {}
+      location.reload();
+  };
+  window.volverTrasActualizar = function() {
+      let v = null; try { v = JSON.parse(sessionStorage.getItem('st_volver') || 'null'); sessionStorage.removeItem('st_volver'); } catch(e) {}
+      if (!v || Date.now() - (v.ts || 0) > 120000) return;
+      setTimeout(() => window.showToastSuccess('La intranet se actualizó a la versión más reciente.'), 1200);
+      if (!v.mod || v.mod === 'inicio') return;
+      let intentos = 0;
+      const ir = () => {
+          intentos++;
+          const listo = v.mod.startsWith('dyn_') ? DB.configModulos.some(m => 'dyn_' + m.id === v.mod) : (v.mod !== 'proc' || LOAD_STATE.proc);
+          if (!listo && intentos < 40) return setTimeout(ir, 250);
+          try { if (v.proc) window.goToProc(v.proc); else window.switchModule(v.mod); } catch(e) {}
+      };
+      setTimeout(ir, 300);
+  };
+
   // ================= TEMPORADA NAVIDEÑA =================
   // Se activa sola del 20 de noviembre al 6 de enero. Cada persona puede apagar la nieve (se recuerda en su navegador).
   window.esTemporadaNavidad = function(d = new Date()) { const m = d.getMonth(), dia = d.getDate(); return (m === 10 && dia >= 20) || m === 11 || (m === 0 && dia <= 6); };
@@ -2399,6 +2467,7 @@
     listenToCoberturas(); listenToTecnicos(); listenToEncargados(); window.listenToTalleres(); listenToConfigModulos(); listenToDynData(); listenToProcedimientos(); window.listenToAvisos();
     
     window.switchModule('inicio'); 
+    window.iniciarVigilanteVersion(); window.volverTrasActualizar();
     window.initSortableTabs(); 
     window.initExtras();
     window.heartbeat(); heartbeatInterval = setInterval(window.heartbeat, HEARTBEAT_MS);
