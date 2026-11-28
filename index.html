@@ -564,6 +564,30 @@
   @media (max-width: 1250px) { .xmas-tree { display: none; } }
   @media (max-width: 768px) { .xmas-lights i:nth-child(odd) { display: none; } body.navidad .welcome-banner { padding-top: 40px; } .xmas-toggle { top: 10px; right: 10px; } }
   @media (prefers-reduced-motion: reduce) { .xmas-lights i, .xmas-snow span, .xmas-tree .orn, .xmas-tree .star { animation: none !important; } .xmas-snow, .xmas-page-snow { display: none; } }
+  /* ---- Ambiente navideño permanente (discreto) en toda la intranet ---- */
+  body.navidad .main-wrapper > header { position: relative; z-index: 20; overflow: visible; }
+  .xmas-hdr { position: absolute; left: 0; right: 0; bottom: -13px; height: 16px; pointer-events: none; display: flex; justify-content: space-around; padding: 0 18px; z-index: 21; }
+  .xmas-hdr svg.wire { position: absolute; left: 0; top: 0; width: 100%; height: 8px; }
+  .xmas-hdr i { position: relative; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: var(--y, 4px); background: var(--c); box-shadow: 0 1px 7px 1px var(--c); animation: xmasGlow 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); opacity: .9; }
+  .xmas-hdr i::before { content: ''; position: absolute; top: -3px; left: 1.5px; width: 3px; height: 3px; border-radius: 1px; background: #7b8a99; }
+  body.navidad .main-wrapper { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23009fe3' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cg transform='translate(30 34)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M0-9-2.5-6.5M0-9 2.5-6.5M0 9-2.5 6.5M0 9 2.5 6.5'/%3E%3C/g%3E%3Cg transform='translate(112 96) scale(.7)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M0-9-2.5-6.5M0-9 2.5-6.5M0 9-2.5 6.5M0 9 2.5 6.5'/%3E%3C/g%3E%3Cg transform='translate(70 140) scale(.5)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  @media (min-width: 769px) { body.navidad .sidebar { position: relative; } }
+  .xmas-side-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .xmas-side-snow span { position: absolute; top: -12px; color: #fff; opacity: .35; font-size: var(--s, 9px); left: var(--x); animation: xmasSide var(--t, 16s) linear infinite; animation-delay: var(--d, 0s); }
+  @keyframes xmasSide { 0% { transform: translate(0, -10px) rotate(0); } 50% { transform: translate(10px, 50vh) rotate(180deg); } 100% { transform: translate(-6px, 102vh) rotate(360deg); } }
+  body.navidad .sidebar-header, body.navidad .sidebar-menu, body.navidad .xmas-side { position: relative; z-index: 1; }
+  .xmas-side { margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(214,40,57,.9), rgba(160,22,40,.9)); color: #fff; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .xmas-side .xs-ic { font-size: 22px; line-height: 1; }
+  .xmas-side .xs-t { font-size: 12.5px; font-weight: 700; line-height: 1.25; flex: 1; min-width: 0; }
+  .xmas-side .xs-t small { display: block; font-weight: 500; opacity: .85; font-size: 11px; }
+  .xmas-side button { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 13px; flex-shrink: 0; }
+  .xmas-side button.off { opacity: .55; text-decoration: line-through; }
+  body.sb-collapsed .xmas-side { margin: 0 10px 14px; padding: 8px 0; justify-content: center; } body.sb-collapsed .xmas-side .xs-t, body.sb-collapsed .xmas-side button { display: none; } body.sb-collapsed .tab-btn.active::after { display: none; }
+  body.navidad .user-avatar { position: relative; overflow: visible; }
+  body.navidad .user-avatar::after { content: ''; position: absolute; top: -11px; right: -8px; width: 24px; height: 21px; transform: rotate(20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M3 21 C6 9 14 2 22 4 C26 5 27 10 27 14 L24 13 C22 9 19 8 16 10 C12 13 11 18 11 21 Z' fill='%23d62839'/%3E%3Crect x='1' y='19' width='16' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='16' r='3.4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; pointer-events: none; }
+  body.navidad .tab-btn.active::after { content: '✦'; margin-left: auto; color: #ffd54a; font-size: 11px; text-shadow: 0 0 6px rgba(255,213,74,.8); }
+  @media (max-width: 768px) { .xmas-hdr i:not(:nth-child(3n)) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .xmas-hdr i, .xmas-side-snow span { animation: none !important; } .xmas-side-snow { display: none; } }
   /* ---- Inicio limpio: una sola lista "Para ti" + columna lateral ---- */
   .home-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
   .home-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -1884,8 +1908,27 @@
       try { localStorage.setItem('distelsa_nieve_off', window.nieveApagada() ? '0' : '1'); } catch(e) {}
       window.aplicarNavidad();
   };
+  window.lucesHtml = function(n, svgWire) {
+      const colores = ['#ff4d5e', '#ffd54a', '#34d17c', '#4fc3ff', '#ff8a3d']; let h = svgWire || '';
+      for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1); h += `<i style="--c:${colores[i % colores.length]}; --d:${(i % 5) * 0.55}s; --y:${Math.round(3 + 3 * Math.abs(Math.sin(t * Math.PI * 6)))}px"></i>`; }
+      return h;
+  };
+  window.aplicarNavidadGlobal = function(on) {
+      const hdr = document.querySelector('.main-wrapper > header'), side = document.getElementById('appSidebar');
+      let g = document.getElementById('xmasHdr'), ss = document.getElementById('xmasSideSnow'), card = document.getElementById('xmasSide');
+      if (!on) { [g, ss, card].forEach(x => x && x.remove()); return; }
+      if (hdr && !g) { g = document.createElement('div'); g.id = 'xmasHdr'; g.className = 'xmas-hdr'; g.setAttribute('aria-hidden', 'true');
+          g.innerHTML = window.lucesHtml(40, `<svg class="wire" preserveAspectRatio="none" viewBox="0 0 100 8"><path d="M0 1 Q2.5 6 5 1 T10 1 T15 1 T20 1 T25 1 T30 1 T35 1 T40 1 T45 1 T50 1 T55 1 T60 1 T65 1 T70 1 T75 1 T80 1 T85 1 T90 1 T95 1 T100 1" stroke="rgba(90,110,130,.35)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg>`); hdr.appendChild(g); }
+      if (side && !ss) { ss = document.createElement('div'); ss.id = 'xmasSideSnow'; ss.className = 'xmas-side-snow'; ss.setAttribute('aria-hidden', 'true'); side.prepend(ss); }
+      if (side && !card) { card = document.createElement('div'); card.id = 'xmasSide'; card.className = 'xmas-side';
+          card.innerHTML = `<span class="xs-ic">🎄</span><div class="xs-t"><span id="xmasSideTxt"></span><small>Ambiente navideño ST</small></div><button type="button" id="xmasSideBtn" onclick="window.toggleNieve(event)" title="Apagar o encender la nieve">❄</button>`; side.appendChild(card); }
+      if (ss) { if (window.nieveApagada()) ss.innerHTML = ''; else if (!ss.children.length) { let h = ''; for (let i = 0; i < 16; i++) h += `<span style="--x:${Math.round(Math.random() * 100)}%; --s:${7 + Math.round(Math.random() * 6)}px; --t:${14 + Math.random() * 10}s; --d:${-Math.random() * 24}s">❄</span>`; ss.innerHTML = h; } }
+      const st = document.getElementById('xmasSideTxt'); if (st) st.textContent = window.textoTemporada().replace(/^\S+\s/, '');
+      const sb = document.getElementById('xmasSideBtn'); if (sb) { sb.classList.toggle('off', window.nieveApagada()); sb.title = window.nieveApagada() ? 'Encender nieve' : 'Apagar nieve'; }
+  };
   window.aplicarNavidad = function() {
       const on = window.esTemporadaNavidad(); document.body.classList.toggle('navidad', on);
+      window.aplicarNavidadGlobal(on);
       const banner = document.querySelector('#moduloInicio .welcome-banner'); if (!banner) return;
       let deco = banner.querySelector('.xmas-deco'), btn = banner.querySelector('.xmas-toggle');
       if (!on) { if (deco) deco.remove(); if (btn) btn.remove(); return; }
