@@ -788,7 +788,7 @@
                 <div id="notifListBox" style="max-height:400px; overflow-y:auto;"></div>
             </div>
           </div>
-          <div id="onlineMonitor" class="hidden online-indicator"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> <span class="hide-mobile">Online:</span> <span id="onlineCount" style="margin-left:3px;">0</span><div id="onlineList" class="online-list-popup">Cargando...</div></div>
+          <div id="onlineMonitor" class="hidden online-indicator" onmouseenter="window.cargarNombresEnLinea()" onclick="window.cargarNombresEnLinea()"><i class="fa-solid fa-circle" style="font-size: 8px;"></i> <span class="hide-mobile">Online:</span> <span id="onlineCount" style="margin-left:3px;">0</span><div id="onlineList" class="online-list-popup">Cargando...</div></div>
           <div class="user-chip"><div id="userAvatar" class="user-avatar">U</div><div class="user-info"><div id="lblUser" style="font-weight: 800; color:var(--blue); font-size: 14px;">Usuario</div><div id="lblRol" style="color: var(--light-blue); text-transform: uppercase; font-size: 11px; font-weight: bold;">Rol</div></div></div>
           <button onclick="window.logout()" class="btn btn-o btn-logout" title="Cerrar sesión"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
         </div>
@@ -1546,7 +1546,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, addDoc, deleteDoc, query, orderBy, limit, onSnapshot, writeBatch, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, arrayUnion, arrayRemove, where, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, addDoc, deleteDoc, query, orderBy, limit, onSnapshot, writeBatch, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, arrayUnion, arrayRemove, where, increment, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
   const firebaseConfig = { apiKey: "AIzaSyBsFKRDAYoCjGlr-np2Cqtjb-SIOLznPzY", authDomain: "coberturast-ab44c.firebaseapp.com", projectId: "coberturast-ab44c", storageBucket: "coberturast-ab44c.firebasestorage.app", messagingSenderId: "762980124389", appId: "1:762980124389:web:9d7a8b1ed7c7f259fbb60c" };
@@ -1726,7 +1726,10 @@
   };
 
   // ================= AUDITORÍA Y LOGS =================
+  // Solo se escucha cuando alguien con permiso abre Ajustes › Actividad (antes lo recibían todos los agentes).
+  let LOGS_ESCUCHANDO = false;
   window.listenToLogs = () => {
+      if (LOGS_ESCUCHANDO) return; LOGS_ESCUCHANDO = true;
       const qLogs = query(collection(db, "activity_logs"), orderBy("ts", "desc"), limit(100));
       onSnapshot(qLogs, (snap) => {
           DB.logs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2146,6 +2149,8 @@
       const btn = document.getElementById('menuAjs' + view.charAt(0).toUpperCase() + view.slice(1)); if(btn) btn.classList.add('active');
       ['amb', 'mon', 'est', 'usr', 'rol', 'mod', 'proc', 'avi', 'col'].forEach(v => document.getElementById('ajsView' + v.charAt(0).toUpperCase() + v.slice(1)).classList.add('hidden'));
       const targetView = document.getElementById('ajsView' + view.charAt(0).toUpperCase() + view.slice(1)); if(targetView) targetView.classList.remove('hidden');
+      if (['usr', 'mon', 'est'].includes(view)) window.asegurarUsuarios();
+      if (view === 'mon') window.listenToLogs();
       if(view === 'amb') { window.renderAmbCompartidosSelects(EDITING_AMB_ID || null); window.renderAdminAmbientesList(); } if(view === 'mon') window.renderAdminMonitor(); if(view === 'usr') { window.renderUserAmbienteSelect(); window.renderUserList(); } if(view === 'rol') { window.renderRoleAmbienteSelect(); window.renderRolesList(); } if(view === 'mod') { window.renderModAmbienteSelect(); window.renderIconPicker(); window.renderSysModsList(); window.renderListaModulos(); } if(view === 'proc') { window.renderAdminProcTargetSelect(); window.renderAdminProcList(); if (!EDITING_PROC_ID) { window.renderAdminProcAmbList(); window.renderAdminProcDestinos(); } } if(view === 'avi') window.renderAdminAvisos(); if(view === 'col') window.renderColorView(); if(view === 'est') window.renderEstadisticas();
   };
 
@@ -2260,7 +2265,7 @@
     
     window.solicitarPermisosChrome();
 
-    listenToSysMods(); window.listenToRoles(); window.listenToUsers(); window.listenToLogs(); setInterval(window.updateOnlineUI, 5000); listenToColors(); listenToAmbientes(); listenToPrincipalConfig();
+    listenToSysMods(); window.listenToRoles(); window.listenToUsers(); setInterval(window.updateOnlineUI, 5000); listenToColors(); listenToAmbientes(); listenToPrincipalConfig();
     listenToCoberturas(); listenToTecnicos(); listenToEncargados(); window.listenToTalleres(); listenToConfigModulos(); listenToDynData(); listenToProcedimientos(); window.listenToAvisos();
     
     window.switchModule('inicio'); 
@@ -2273,7 +2278,7 @@
   // Cada sesión avisa que sigue activa cada 2 min (y además al volver a la pestaña). Se considera "en línea" a quien
   // avisó en los últimos 5 min: así no "desaparece" la gente que tiene la intranet en una pestaña de fondo
   // (Chrome/Edge retrasan los temporizadores de esas pestañas hasta 1 minuto).
-  const HEARTBEAT_MS = 120000; const ONLINE_WINDOW_MS = 300000; let LAST_HEARTBEAT = 0;
+  const HEARTBEAT_MS = 240000; const ONLINE_WINDOW_MS = 600000; let LAST_HEARTBEAT = 0;
   window.isOnline = (u) => u.lastActive && (Date.now() - u.lastActive < ONLINE_WINDOW_MS) && u.r !== 'pendiente';
   // Si las reglas de Firestore publicadas no permiten el campo "ultimoAcceso" (reglas anteriores al 30/sep),
   // antes fallaba TODO el aviso en silencio y la persona desaparecía de "en línea" a los 5 min de entrar.
@@ -2294,9 +2299,27 @@
   window.logout = async (clear = true) => { if(clear && SESION.id && SESION.id !== "master_admin") try { await updateDoc(doc(db, "usuarios", SESION.id), { token: null, lastActive: 0 }); } catch(e){} try { await signOut(auth); } catch(e){} localStorage.removeItem('distelsa_pro_fb'); location.reload(); };
 
   // ================= USERS Y ROLES =================
-  window.listenToUsers = () => { 
+  // AHORRO DE LECTURAS: antes TODOS recibían en vivo la lista completa de usuarios; como cada conectado actualiza su
+  // documento cada pocos minutos, las lecturas crecían con el cuadrado de los conectados y se agotaba la cuota diaria.
+  // Ahora solo el administrador (o quien gestiona usuarios/actividad/lecturas/estadísticas, y solo cuando lo abre)
+  // escucha la lista completa. Los demás escuchan únicamente su propio usuario y el número "en línea" se obtiene con un conteo.
+  let USUARIOS_COMPLETOS = false; let USUARIOS_LISTOS = null; let USUARIOS_LISTOS_RES = null;
+  window.listenToUsers = () => {
+      if (SESION.r === 'admin') return window.asegurarUsuarios();
+      if (!SESION.id || SESION.id === 'master_admin') return;
+      onSnapshot(doc(db, "usuarios", SESION.id), (snap) => {
+          if (USUARIOS_COMPLETOS) return;
+          DB_USERS = snap.exists() ? [{ id: snap.id, ...snap.data() }] : [];
+      }, (e) => console.warn('usuario:', e));
+      window.contarEnLinea(); setInterval(() => { if (document.visibilityState === 'visible') window.contarEnLinea(); }, 180000);
+  };
+  window.asegurarUsuarios = () => {
+      if (USUARIOS_LISTOS) return USUARIOS_LISTOS;
+      USUARIOS_COMPLETOS = true;
+      USUARIOS_LISTOS = new Promise(res => USUARIOS_LISTOS_RES = res);
       onSnapshot(collection(db, "usuarios"), (snap) => { 
           DB_USERS = snap.docs.map(d => ({ id: d.id, ...d.data() })); 
+          if (USUARIOS_LISTOS_RES) { USUARIOS_LISTOS_RES(); USUARIOS_LISTOS_RES = null; }
           // Cuando entra el administrador, se corrigen solos los usuarios guardados con espacios de más (ej. "oscar.lopez ").
           if (SESION.r === 'admin' && !window._usuariosLimpiados) {
               window._usuariosLimpiados = true;
@@ -2312,10 +2335,30 @@
           window.updateOnlineUI(); 
           window.updateNotifBadge();
           if(CURRENT_MODULE === 'ajs' && !document.getElementById('ajsViewUsr').classList.contains('hidden') && !EDITING_USER_ID) window.renderUserList(); 
-      }); 
+      }, (e) => { console.warn('usuarios:', e); if (USUARIOS_LISTOS_RES) { USUARIOS_LISTOS_RES(); USUARIOS_LISTOS_RES = null; } }); 
+      return USUARIOS_LISTOS;
+  };
+  // Conteo de conectados sin descargar la lista (cuesta 1 lectura por consulta).
+  let EN_LINEA_CONTEO = null; let EN_LINEA_NOMBRES = null; let EN_LINEA_NOMBRES_TS = 0;
+  window.contarEnLinea = async () => {
+      if (USUARIOS_COMPLETOS) return;
+      try { const r = await getCountFromServer(query(collection(db, "usuarios"), where("lastActive", ">=", Date.now() - ONLINE_WINDOW_MS))); EN_LINEA_CONTEO = r.data().count; window.updateOnlineUI(); } catch(e) { console.warn('conteo en línea:', e); }
+  };
+  // Los nombres se piden solo cuando la persona pasa el cursor sobre "Online" (y se guardan 3 minutos).
+  window.cargarNombresEnLinea = async () => {
+      if (USUARIOS_COMPLETOS || Date.now() - EN_LINEA_NOMBRES_TS < 180000) return;
+      EN_LINEA_NOMBRES_TS = Date.now();
+      try { const snap = await getDocs(query(collection(db, "usuarios"), where("lastActive", ">=", Date.now() - ONLINE_WINDOW_MS)));
+          EN_LINEA_NOMBRES = snap.docs.map(d => d.data()).filter(u => u.r !== 'pendiente' && u.r !== 'admin').map(u => u.u); EN_LINEA_CONTEO = EN_LINEA_NOMBRES.length; window.updateOnlineUI();
+      } catch(e) { EN_LINEA_NOMBRES_TS = 0; }
   };
   window.updateOnlineUI = () => { 
       const now = Date.now(); 
+      if (!USUARIOS_COMPLETOS) {
+          document.getElementById('onlineCount').innerText = EN_LINEA_CONTEO === null ? '…' : EN_LINEA_CONTEO;
+          document.getElementById('onlineList').innerHTML = EN_LINEA_NOMBRES ? (EN_LINEA_NOMBRES.sort((a, b) => (a || '').localeCompare(b || '')).map(u => `<div class="online-item"><i class="fa-solid fa-user"></i> ${window.esc(u)}</div>`).join('') || 'Nadie conectado') : 'Cargando…';
+          return;
+      }
       let online = DB_USERS.filter(window.isOnline); 
       if(SESION.r !== 'admin') online = online.filter(u => u.r !== 'admin'); 
       let onlineNames = online.map(u => u.u); 
@@ -3594,6 +3637,7 @@
 
   // Corrige en un solo clic a todos los usuarios que quedaron apuntando a un ambiente eliminado/inexistente (los devuelve a "Principal").
   window.repararAmbientesUsuarios = async function() {
+      await window.asegurarUsuarios();
       const validIds = new Set(DB.ambientes.map(a => a.id));
       const brokenUsers = DB_USERS.filter(u => window.userAmbList(u).some(id => id !== "" && !validIds.has(id)));
       if (brokenUsers.length === 0) { alert("No se encontró ningún usuario con un ambiente inválido. Todo está en orden."); return; }
@@ -3781,6 +3825,7 @@
   };
   window.verLecturas = async function(tipo, id) {
       const item = window.findLectItem(tipo, id); if (!item) return;
+      await window.asegurarUsuarios();
       document.getElementById('modalLecturas').classList.remove('hidden');
       document.getElementById('lectTitulo').innerText = item.tit || '';
       document.getElementById('lectTipo').innerText = tipo === 'proc' ? 'Procedimiento' : 'Aviso';
@@ -3921,6 +3966,7 @@
   window.estBar = (label, val, max, extra) => `<div class="bar-row" title="${window.esc(label)}: ${val}"><span class="bar-lbl">${window.esc(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${max ? Math.max(3, Math.round(val * 100 / max)) : 0}%"></div></div><span class="bar-val">${val}${extra || ''}</span></div>`;
   window.renderEstadisticas = async function() {
       const box = document.getElementById('estContainer'); if (!box) return;
+      await window.asegurarUsuarios();
       box.innerHTML = `<div class="spinner-container"><div class="spinner"></div><div class="loading-text">Calculando estadísticas...</div></div>`;
       let sp = [], sb = [], lect = [];
       try {
