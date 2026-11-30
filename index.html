@@ -1215,6 +1215,7 @@
                                 <summary style="cursor:pointer; padding:12px 15px; background:#eef3f8; font-weight:bold; color:var(--blue); font-size:13px;">🏆 Muro de reconocimientos</summary>
                                 <div style="padding:15px;">
                                     <div class="perm-grid">
+                                        <label class="perm-item"><input type="checkbox" id="p_rec_view"> Ver el Muro de reconocimientos en Inicio</label>
                                         <label class="perm-item"><input type="checkbox" id="p_rec_dar"> Puede dar reconocimientos (normalmente líderes y supervisores)</label>
                                     </div>
                                 </div>
@@ -1545,6 +1546,18 @@
       <button class="btn btn-o" onclick="window.cerrarDarReconocimiento()">Cancelar</button>
       <button class="btn btn-s" style="color:#fff;" id="btnGuardarRec" onclick="window.guardarReconocimiento()">Publicar reconocimiento</button>
     </div>
+  </div>
+</div>
+<div id="modalConfigMuro" class="modal-backdrop hidden" style="z-index: 9998;">
+  <div class="modal" style="max-width:520px; width:94vw; text-align:left;">
+    <h3 style="margin:0 0 4px; color:var(--blue);">⚙ Muro de reconocimientos</h3>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">Quién ve el muro se controla en <b>Ajustes › Permisos</b> (“Ver el Muro de reconocimientos”). Aquí decides qué notas de Control de Calidad se publican solas.</p>
+    <label style="font-size:12px; font-weight:700; color:var(--blue);">Nota mínima de Calidad <span style="font-weight:500; color:var(--muted);">(0 = no publicar notas de Calidad)</span></label>
+    <input id="cfgMuroUmbral" type="number" min="0" max="100" style="width:120px; display:block; margin:4px 0 14px; padding:9px 12px; border:1px solid var(--border-soft); border-radius:10px; font:inherit;">
+    <label style="font-size:12px; font-weight:700; color:var(--blue);">Solo estas áreas de Calidad <span style="font-weight:500; color:var(--muted);">(separadas por coma; vacío = todas)</span></label>
+    <textarea id="cfgMuroAreas" rows="2" placeholder="Ej. Call Center ST, Digital Center" style="width:100%; box-sizing:border-box; margin:4px 0 6px; padding:9px 12px; border:1px solid var(--border-soft); border-radius:10px; font:inherit;"></textarea>
+    <p style="margin:0 0 14px; font-size:11.5px; color:var(--muted);">Escríbelas tal como aparecen en la app de Control de Calidad (no importan mayúsculas ni tildes).</p>
+    <div style="display:flex; gap:10px; justify-content:flex-end;"><button class="btn btn-o" onclick="document.getElementById('modalConfigMuro').classList.add('hidden')">Cancelar</button><button class="btn btn-s" style="color:#fff;" onclick="window.guardarConfigMuro()">Guardar</button></div>
   </div>
 </div>
 <div id="modalQuiz" class="modal-backdrop hidden" style="z-index: 10001;">
@@ -2059,8 +2072,12 @@
   const muroIniciales = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
   const muroInicioSemana = () => { const d = new Date(); const dia = (d.getDay() + 6) % 7; return new Date(d.getFullYear(), d.getMonth(), d.getDate() - dia).getTime(); };
   window.puedeDarReconocimiento = () => SESION.r === 'admin' || window.hasPerm('rec_dar');
-  window.iniciarMuro = function() {
-      if (MURO_ESCUCHANDO) return window.renderMuro(); MURO_ESCUCHANDO = true;
+  // El muro es solo para el equipo que lo tenga habilitado (permiso "Ver el Muro" en su rol). A los demás no se les
+  // muestra ni se descarga nada (no gasta lecturas).
+  window.puedeVerMuro = () => SESION.r === 'admin' || window.hasPerm('rec_view') || window.hasPerm('rec_dar');
+  window.iniciarMuro = function() { window.renderMuro(); };
+  window.escucharMuro = function() {
+      if (MURO_ESCUCHANDO) return; MURO_ESCUCHANDO = true;
       const q = query(collection(db, "reconocimientos"), where("fecha", ">=", Date.now() - 21 * 86400000), orderBy("fecha", "desc"), limit(24));
       onSnapshot(q, (snap) => {
           MURO = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2070,6 +2087,8 @@
   };
   window.renderMuro = function() {
       const box = document.getElementById('homeMuro'); if (!box || !SESION.id) return;
+      if (!window.puedeVerMuro()) { box.classList.add('hidden'); return; }
+      if (!MURO_ESCUCHANDO) { window.escucharMuro(); return; }
       const puede = window.puedeDarReconocimiento();
       if (!MURO.length && !puede) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
@@ -2145,12 +2164,20 @@
       finally { btn.disabled = false; btn.innerText = 'Publicar reconocimiento'; }
   };
   // ---------- Configuración (administrador) ----------
-  window.configMuro = async function() {
-      const v = prompt(`Nota mínima de Control de Calidad para aparecer sola en el muro (0 = no publicar notas de calidad).\nActual: ${MURO_CFG.activo === false ? 'apagado' : MURO_CFG.umbral}`, MURO_CFG.activo === false ? '0' : String(MURO_CFG.umbral || 95));
-      if (v === null) return; const n = Number(String(v).trim());
-      if (isNaN(n) || n < 0 || n > 100) return alert('Escribe un número entre 0 y 100.');
-      try { await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95) }, { merge: true }); window.showToastSuccess(n > 0 ? `Listo: las notas de ${Math.round(n)} o más se publicarán solas.` : 'Publicación automática de Calidad apagada.'); }
-      catch(e) { alert(window.errorGuardado ? window.errorGuardado(e) : e.message); }
+  window.configMuro = function() {
+      document.getElementById('cfgMuroUmbral').value = MURO_CFG.activo === false ? 0 : (MURO_CFG.umbral || 95);
+      document.getElementById('cfgMuroAreas').value = (MURO_CFG.areas || []).join(', ');
+      document.getElementById('modalConfigMuro').classList.remove('hidden');
+  };
+  window.guardarConfigMuro = async function() {
+      const n = Number(document.getElementById('cfgMuroUmbral').value);
+      if (isNaN(n) || n < 0 || n > 100) return alert('La nota mínima debe ser un número entre 0 y 100.');
+      const areas = document.getElementById('cfgMuroAreas').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+      try {
+          await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95), areas }, { merge: true });
+          document.getElementById('modalConfigMuro').classList.add('hidden');
+          window.showToastSuccess(n > 0 ? `Listo: notas de ${Math.round(n)} o más${areas.length ? ' de ' + areas.join(', ') : ''} se publicarán solas.` : 'Publicación automática de Calidad apagada.');
+      } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e) : e.message); }
   };
   // ---------- "¡Te reconocieron!" ----------
   const muroTokens = s => window.normStr(String(s || '').replace(/[._\-@]/g, ' ')).split(' ').filter(t => t.length > 1);
@@ -2160,7 +2187,7 @@
       return mios.every(t => suyos.has(t)) || window.normStr(r.nombre) === window.normStr(SESION.u);
   };
   window.revisarMiReconocimiento = function() {
-      if (!SESION.id || SESION.r === 'admin') return;
+      if (!SESION.id || SESION.r === 'admin' || !window.puedeVerMuro()) return;
       let vistos = []; try { vistos = JSON.parse(localStorage.getItem('distelsa_rec_vistos_' + SESION.id) || '[]'); } catch(e) {}
       const nuevo = MURO.find(r => !vistos.includes(r.id) && (Date.now() - (r.fecha || 0)) < 7 * 86400000 && window.esMiReconocimiento(r));
       if (!nuevo) return;
