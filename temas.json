@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "nota": "Temas por temporada de ST Intranet. Estos son los predeterminados: el administrador los copia a Firebase (configuracion/temas) desde Ajustes > Temas y ahí los puede ajustar. Fechas en formato MM-DD.",
+  "temas": [
+    {
+      "id": "navidad",
+      "nombre": "Navidad",
+      "emoji": "🎄",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "11-20",
+        "hasta": "12-30",
+        "dia": "12-25"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 78% 30%, rgba(255,196,92,0.28) 0%, rgba(255,196,92,0) 40%), radial-gradient(circle at 10% 110%, rgba(31,164,99,0.35) 0%, rgba(31,164,99,0) 45%), linear-gradient(120deg, #0b2a4a 0%, #102f57 55%, #0e3b3a 100%)",
+        "chip": "rgba(214,40,57,0.88)",
+        "tarjeta": "linear-gradient(135deg, rgba(214,40,57,.92), rgba(160,22,40,.92))",
+        "particula": "#ffffff",
+        "lluvia": "#9cc9ee",
+        "marca": "#ffd54a"
+      },
+      "guirnalda": {
+        "tipo": "luces",
+        "colores": [
+          "#ff4d5e",
+          "#ffd54a",
+          "#34d17c",
+          "#4fc3ff",
+          "#ff8a3d"
+        ]
+      },
+      "particulas": [
+        "❄"
+      ],
+      "patron": {
+        "simbolo": "❄",
+        "color": "#009fe3"
+      },
+      "marca": "✦",
+      "accesorio": "<svg viewBox='0 0 30 26'><path d='M3 21 C6 9 14 2 22 4 C26 5 27 10 27 14 L24 13 C22 9 19 8 16 10 C12 13 11 18 11 21 Z' fill='#d62839'/><rect x='1' y='19' width='16' height='6' rx='3' fill='#fff'/><circle cx='26' cy='16' r='3.4' fill='#fff'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><rect x='45' y='108' width='14' height='18' rx='2' fill='#6b4226'/><polygon points='52,18 20,64 84,64' fill='#1f8f55'/><polygon points='52,38 12,90 92,90' fill='#1a7f4b'/><polygon points='52,60 4,112 100,112' fill='#157043'/><path d='M30 60 Q52 70 74 58 M22 86 Q52 98 82 84 M14 108 Q52 120 92 106' stroke='#ffd54a' stroke-width='2' fill='none' opacity='.8'/><circle class='tm-brilla' cx='40' cy='56' r='3.6' fill='#ff4d5e'/><circle class='tm-brilla' cx='64' cy='60' r='3.6' fill='#4fc3ff' style='animation-delay:.7s'/><circle class='tm-brilla' cx='32' cy='82' r='3.8' fill='#ffd54a' style='animation-delay:1.2s'/><circle class='tm-brilla' cx='58' cy='88' r='3.8' fill='#ff4d5e' style='animation-delay:.3s'/><circle class='tm-brilla' cx='76' cy='80' r='3.6' fill='#34d17c' style='animation-delay:1.6s'/><circle class='tm-brilla' cx='24' cy='104' r='3.8' fill='#4fc3ff' style='animation-delay:.9s'/><circle class='tm-brilla' cx='50' cy='108' r='3.8' fill='#ffd54a' style='animation-delay:1.9s'/><circle class='tm-brilla' cx='80' cy='104' r='3.8' fill='#ff4d5e' style='animation-delay:.5s'/><polygon class='tm-late' points='52,4 55.5,11.5 63.5,12 57.3,17 59.4,25 52,20.6 44.6,25 46.7,17 40.5,12 48.5,11.5' fill='#ffd54a'/></svg>",
+      "textos": {
+        "saludo": "🎄",
+        "subtitulo": "¡Felices fiestas! Aquí tienes lo que necesitas saber hoy.",
+        "tarjeta": "Ambiente navideño ST",
+        "antes": "Faltan {n} {dias} para Navidad",
+        "hoy": "¡Feliz Navidad!",
+        "despues": "¡Felices fiestas!",
+        "fechas": {
+          "12-24": "¡Hoy es Nochebuena!"
+        }
+      }
+    },
+    {
+      "id": "anio_nuevo",
+      "nombre": "Año Nuevo",
+      "emoji": "🎆",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "12-31",
+        "hasta": "01-06",
+        "dia": "01-01"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 25%, rgba(255,215,0,0.25) 0%, rgba(255,215,0,0) 38%), radial-gradient(circle at 15% 100%, rgba(186,104,255,0.35) 0%, rgba(186,104,255,0) 45%), linear-gradient(120deg, #120b2e 0%, #1d1450 55%, #2a1458 100%)",
+        "chip": "rgba(212,160,23,0.92)",
+        "tarjeta": "linear-gradient(135deg, #2a1458, #6b2fa3)",
+        "particula": "#ffe082",
+        "lluvia": "#d4a017",
+        "marca": "#ffd54a"
+      },
+      "guirnalda": {
+        "tipo": "luces",
+        "colores": [
+          "#ffd54a",
+          "#ffffff",
+          "#e0b0ff",
+          "#ffd54a",
+          "#c0c0c0"
+        ]
+      },
+      "particulas": [
+        "✦",
+        "✧",
+        "★"
+      ],
+      "patron": {
+        "simbolo": "✦",
+        "color": "#7b4fd6"
+      },
+      "marca": "★",
+      "accesorio": "<svg viewBox='0 0 30 30'><polygon points='15,2 27,26 3,26' fill='#ffd54a'/><polygon points='15,2 21,14 9,14' fill='#ff4d9a'/><circle cx='15' cy='3' r='3' fill='#4fc3ff'/><path d='M6 20 H24' stroke='#7b4fd6' stroke-width='2.5'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><g class='tm-late' style='transform-origin:34px 40px'><g stroke='#ffd54a' stroke-width='2.4' stroke-linecap='round'><path d='M34 40 L34 18'/><path d='M34 40 L34 62'/><path d='M34 40 L12 40'/><path d='M34 40 L56 40'/><path d='M34 40 L19 25'/><path d='M34 40 L49 55'/><path d='M34 40 L19 55'/><path d='M34 40 L49 25'/></g><circle cx='34' cy='40' r='4' fill='#fff'/></g><g class='tm-late' style='transform-origin:76px 72px;animation-delay:1s'><g stroke='#ff7ad9' stroke-width='2.2' stroke-linecap='round'><path d='M76 72 L76 54'/><path d='M76 72 L76 90'/><path d='M76 72 L58 72'/><path d='M76 72 L94 72'/><path d='M76 72 L63 59'/><path d='M76 72 L89 85'/><path d='M76 72 L63 85'/><path d='M76 72 L89 59'/></g><circle cx='76' cy='72' r='3.5' fill='#fff'/></g><g class='tm-late' style='transform-origin:30px 100px;animation-delay:2s'><g stroke='#4fc3ff' stroke-width='2' stroke-linecap='round'><path d='M30 100 L30 86'/><path d='M30 100 L30 114'/><path d='M30 100 L16 100'/><path d='M30 100 L44 100'/><path d='M30 100 L20 90'/><path d='M30 100 L40 110'/><path d='M30 100 L20 110'/><path d='M30 100 L40 90'/></g><circle cx='30' cy='100' r='3' fill='#fff'/></g></svg>",
+      "textos": {
+        "saludo": "🥂",
+        "subtitulo": "¡Que este año nuevo venga lleno de éxitos para todo el equipo!",
+        "tarjeta": "Año nuevo, metas nuevas",
+        "antes": "¡Feliz fin de año!",
+        "hoy": "¡Feliz {anio}!",
+        "despues": "¡Feliz {anio}!"
+      }
+    },
+    {
+      "id": "carino",
+      "nombre": "Día del Cariño",
+      "emoji": "💕",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "02-07",
+        "hasta": "02-14",
+        "dia": "02-14"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(255,128,171,0.35) 0%, rgba(255,128,171,0) 40%), linear-gradient(120deg, #6a0f3a 0%, #9c1b54 55%, #c2185b 100%)",
+        "chip": "rgba(255,255,255,0.22)",
+        "tarjeta": "linear-gradient(135deg, #d81b60, #ad1457)",
+        "particula": "#ffc1d9",
+        "lluvia": "#ff6f9f",
+        "marca": "#ff80ab"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#ff4d7d",
+          "#ffffff",
+          "#ff9ec0",
+          "#d81b60"
+        ]
+      },
+      "particulas": [
+        "❤",
+        "♥",
+        "❥"
+      ],
+      "patron": {
+        "simbolo": "♥",
+        "color": "#e91e63"
+      },
+      "marca": "♥",
+      "accesorio": "<svg viewBox='0 0 30 28'><path d='M15 26 C4 18 1 12 3 7 C5 2 11 1 15 6 C19 1 25 2 27 7 C29 12 26 18 15 26 Z' fill='#ff2e63'/><path d='M8 8 C9 6 11 5 12 6' stroke='#fff' stroke-width='2' fill='none' stroke-linecap='round'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><g class='tm-late' style='transform-origin:44px 70px'><path d='M44 108 C14 86 6 68 12 54 C18 40 34 38 44 52 C54 38 70 40 76 54 C82 68 74 86 44 108 Z' fill='#ff2e63'/><path d='M22 56 C24 50 30 47 34 49' stroke='#fff' stroke-width='3' fill='none' stroke-linecap='round' opacity='.8'/></g><g class='tm-late' style='transform-origin:80px 40px;animation-delay:1.2s'><path d='M80 62 C64 50 60 41 63 34 C66 27 74 26 80 33 C86 26 94 27 97 34 C100 41 96 50 80 62 Z' fill='#ff8fb1'/></g><circle class='tm-brilla' cx='20' cy='30' r='3' fill='#fff'/><circle class='tm-brilla' cx='92' cy='96' r='2.6' fill='#fff' style='animation-delay:1s'/></svg>",
+      "textos": {
+        "saludo": "💕",
+        "subtitulo": "Gracias por la calidez con la que atiendes a cada cliente.",
+        "tarjeta": "Mes del cariño ST",
+        "antes": "Faltan {n} {dias} para el Día del Cariño",
+        "hoy": "¡Feliz Día del Cariño!",
+        "despues": "¡Feliz Día del Cariño!"
+      }
+    },
+    {
+      "id": "mujer",
+      "nombre": "Día Internacional de la Mujer",
+      "emoji": "💜",
+      "activo": true,
+      "prioridad": 2,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "03-06",
+        "hasta": "03-08",
+        "dia": "03-08"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(206,147,216,0.35) 0%, rgba(206,147,216,0) 40%), linear-gradient(120deg, #2e0f4f 0%, #4a1a7a 55%, #6a2c91 100%)",
+        "chip": "rgba(186,104,200,0.9)",
+        "tarjeta": "linear-gradient(135deg, #7b1fa2, #4a148c)",
+        "particula": "#e1bee7",
+        "lluvia": "#ba68c8",
+        "marca": "#ce93d8"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#9c27b0",
+          "#ffffff",
+          "#ce93d8",
+          "#7b1fa2"
+        ]
+      },
+      "particulas": [
+        "✿",
+        "❀"
+      ],
+      "patron": {
+        "simbolo": "✿",
+        "color": "#8e24aa"
+      },
+      "marca": "✿",
+      "accesorio": "<svg viewBox='0 0 30 30'><g fill='#ce93d8'><circle cx='15' cy='8' r='6'/><circle cx='22' cy='14' r='6'/><circle cx='15' cy='20' r='6'/><circle cx='8' cy='14' r='6'/></g><circle cx='15' cy='14' r='4.5' fill='#ffd54a'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><path d='M30 126 C32 100 34 80 36 60' stroke='#2e7d32' stroke-width='3' fill='none'/><path d='M52 126 C52 96 52 78 52 50' stroke='#2e7d32' stroke-width='3' fill='none'/><path d='M74 126 C72 104 70 86 68 66' stroke='#2e7d32' stroke-width='3' fill='none'/><path d='M52 96 C40 90 36 80 38 74 C46 78 52 86 52 96 Z' fill='#43a047'/><path d='M52 104 C64 98 68 88 66 82 C58 86 52 94 52 104 Z' fill='#43a047'/><g class='tm-late' style='transform-origin:36px 56px'><path d='M26 58 C26 44 30 40 36 38 C42 40 46 44 46 58 C42 64 30 64 26 58 Z' fill='#ba68c8'/><path d='M36 38 L36 60' stroke='#8e24aa' stroke-width='1.5'/></g><g class='tm-late' style='transform-origin:52px 44px;animation-delay:.8s'><path d='M40 46 C40 30 46 26 52 24 C58 26 64 30 64 46 C58 54 46 54 40 46 Z' fill='#9c27b0'/><path d='M52 24 L52 50' stroke='#6a1b9a' stroke-width='1.5'/></g><g class='tm-late' style='transform-origin:68px 62px;animation-delay:1.6s'><path d='M58 64 C58 50 62 46 68 44 C74 46 78 50 78 64 C74 70 62 70 58 64 Z' fill='#e1bee7'/><path d='M68 44 L68 66' stroke='#ab47bc' stroke-width='1.5'/></g></svg>",
+      "textos": {
+        "saludo": "💜",
+        "subtitulo": "Hoy celebramos a las mujeres que hacen grande a nuestro equipo.",
+        "tarjeta": "Día de la Mujer",
+        "antes": "Faltan {n} {dias} para el Día de la Mujer",
+        "hoy": "¡Feliz Día Internacional de la Mujer!",
+        "despues": "¡Feliz Día de la Mujer!"
+      }
+    },
+    {
+      "id": "semana_santa",
+      "nombre": "Semana Santa",
+      "emoji": "🌺",
+      "activo": true,
+      "prioridad": 3,
+      "fechas": {
+        "tipo": "pascua",
+        "desdeOff": -7,
+        "hastaOff": 0,
+        "diaOff": -7
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(255,193,7,0.22) 0%, rgba(255,193,7,0) 40%), linear-gradient(120deg, #2a0d3d 0%, #45155e 55%, #5b1f73 100%)",
+        "chip": "rgba(255,255,255,0.2)",
+        "tarjeta": "linear-gradient(135deg, #5b1f73, #3a0f4d)",
+        "particula": "#f3d36b",
+        "lluvia": "#9c4dcc",
+        "marca": "#f3d36b"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#6a1b9a",
+          "#ffffff",
+          "#6a1b9a",
+          "#f3d36b"
+        ]
+      },
+      "particulas": [
+        "✿",
+        "❀",
+        "•"
+      ],
+      "patron": {
+        "simbolo": "✿",
+        "color": "#7b1fa2"
+      },
+      "marca": "✿",
+      "accesorio": "",
+      "ilustracion": "<svg viewBox='0 0 104 130'><g transform='translate(0 20)'><rect x='6' y='14' width='92' height='92' rx='6' fill='#6a1b9a'/><rect x='12' y='20' width='80' height='80' rx='4' fill='#f3d36b'/><rect x='18' y='26' width='68' height='68' rx='3' fill='#2e7d32'/><g class='tm-late' style='transform-origin:52px 60px'><g fill='#e53935'><circle cx='52' cy='44' r='9'/><circle cx='68' cy='60' r='9'/><circle cx='52' cy='76' r='9'/><circle cx='36' cy='60' r='9'/></g><circle cx='52' cy='60' r='9' fill='#ffeb3b'/></g><g fill='#fff'><circle cx='24' cy='32' r='3'/><circle cx='80' cy='32' r='3'/><circle cx='24' cy='88' r='3'/><circle cx='80' cy='88' r='3'/></g></g></svg>",
+      "textos": {
+        "saludo": "🌺",
+        "subtitulo": "Semana Santa: tiempo de reflexión y unión familiar.",
+        "tarjeta": "Semana Santa",
+        "hoy": "Domingo de Ramos",
+        "despues": "Semana Santa",
+        "pascua": {
+          "-3": "Jueves Santo",
+          "-2": "Viernes Santo",
+          "-1": "Sábado de Gloria",
+          "0": "¡Felices Pascuas de Resurrección!"
+        }
+      }
+    },
+    {
+      "id": "madre",
+      "nombre": "Día de la Madre",
+      "emoji": "💐",
+      "activo": true,
+      "prioridad": 2,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "05-03",
+        "hasta": "05-10",
+        "dia": "05-10"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(255,205,210,0.35) 0%, rgba(255,205,210,0) 40%), linear-gradient(120deg, #7a1f45 0%, #b03a68 55%, #d4608a 100%)",
+        "chip": "rgba(255,255,255,0.24)",
+        "tarjeta": "linear-gradient(135deg, #ec407a, #c2185b)",
+        "particula": "#ffe0ea",
+        "lluvia": "#f48fb1",
+        "marca": "#ffcdd2"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#f48fb1",
+          "#ffffff",
+          "#f06292",
+          "#fce4ec"
+        ]
+      },
+      "particulas": [
+        "✿",
+        "❀",
+        "♥"
+      ],
+      "patron": {
+        "simbolo": "❀",
+        "color": "#ec407a"
+      },
+      "marca": "❀",
+      "accesorio": "<svg viewBox='0 0 30 30'><g fill='#f48fb1'><circle cx='15' cy='8' r='6'/><circle cx='22' cy='14' r='6'/><circle cx='15' cy='20' r='6'/><circle cx='8' cy='14' r='6'/></g><circle cx='15' cy='14' r='4.5' fill='#fff59d'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><path d='M52 126 L40 74 M52 126 L52 70 M52 126 L64 74 M52 126 L30 80 M52 126 L74 80' stroke='#2e7d32' stroke-width='3'/><path d='M38 108 L66 108 L60 126 L44 126 Z' fill='#fff'/><path d='M40 108 Q52 116 64 108' stroke='#ec407a' stroke-width='3' fill='none'/><g class='tm-late' style='transform-origin:52px 52px'><g fill='#f06292'><circle cx='52' cy='40' r='9'/><circle cx='62' cy='50' r='9'/><circle cx='52' cy='60' r='9'/><circle cx='42' cy='50' r='9'/></g><circle cx='52' cy='50' r='6' fill='#fff59d'/></g><g class='tm-late' style='transform-origin:28px 72px;animation-delay:.9s'><g fill='#ffffff'><circle cx='28' cy='64' r='7'/><circle cx='36' cy='72' r='7'/><circle cx='28' cy='80' r='7'/><circle cx='20' cy='72' r='7'/></g><circle cx='28' cy='72' r='4.5' fill='#ffca28'/></g><g class='tm-late' style='transform-origin:76px 72px;animation-delay:1.7s'><g fill='#f8bbd0'><circle cx='76' cy='64' r='7'/><circle cx='84' cy='72' r='7'/><circle cx='76' cy='80' r='7'/><circle cx='68' cy='72' r='7'/></g><circle cx='76' cy='72' r='4.5' fill='#fff59d'/></g></svg>",
+      "textos": {
+        "saludo": "💐",
+        "subtitulo": "Un abrazo enorme para todas las mamás del equipo.",
+        "tarjeta": "Mes de las madres",
+        "antes": "Faltan {n} {dias} para el Día de la Madre",
+        "hoy": "¡Feliz Día de la Madre!",
+        "despues": "¡Feliz Día de la Madre!"
+      }
+    },
+    {
+      "id": "padre",
+      "nombre": "Día del Padre",
+      "emoji": "👔",
+      "activo": true,
+      "prioridad": 2,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "06-12",
+        "hasta": "06-17",
+        "dia": "06-17"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(79,195,247,0.25) 0%, rgba(79,195,247,0) 40%), linear-gradient(120deg, #0d1f3c 0%, #14305a 55%, #1c4a6e 100%)",
+        "chip": "rgba(41,121,255,0.85)",
+        "tarjeta": "linear-gradient(135deg, #1565c0, #0d3c75)",
+        "particula": "#bbdefb",
+        "lluvia": "#64b5f6",
+        "marca": "#90caf9"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#1e88e5",
+          "#ffffff",
+          "#0d47a1",
+          "#90caf9"
+        ]
+      },
+      "particulas": [
+        "★",
+        "✦"
+      ],
+      "patron": {
+        "simbolo": "★",
+        "color": "#1e88e5"
+      },
+      "marca": "★",
+      "accesorio": "<svg viewBox='0 0 30 26'><rect x='7' y='2' width='16' height='16' rx='2' fill='#263238'/><rect x='7' y='13' width='16' height='3' fill='#e53935'/><rect x='1' y='17' width='28' height='5' rx='2.5' fill='#263238'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><path d='M20 20 L52 34 L84 20 L84 128 L20 128 Z' fill='#e3f2fd'/><path d='M20 20 L52 34 L40 50 Z' fill='#bbdefb'/><path d='M84 20 L52 34 L64 50 Z' fill='#bbdefb'/><g class='tm-late' style='transform-origin:52px 40px'><path d='M45 34 L59 34 L56 44 L48 44 Z' fill='#1565c0'/><path d='M48 44 L56 44 L62 104 L52 118 L42 104 Z' fill='#1e88e5'/><path d='M46 62 L58 56 M45 78 L60 70 M44 94 L61 86' stroke='#0d47a1' stroke-width='3'/></g></svg>",
+      "textos": {
+        "saludo": "👔",
+        "subtitulo": "Felicidades a todos los papás que forman parte de ST.",
+        "tarjeta": "Día del Padre",
+        "antes": "Faltan {n} {dias} para el Día del Padre",
+        "hoy": "¡Feliz Día del Padre!",
+        "despues": "¡Feliz Día del Padre!"
+      }
+    },
+    {
+      "id": "patria",
+      "nombre": "Mes de la Patria",
+      "emoji": "💙",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "09-01",
+        "hasta": "09-15",
+        "dia": "09-15"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 40%), linear-gradient(120deg, #0b3d6e 0%, #1565a8 55%, #4997d0 100%)",
+        "chip": "rgba(255,255,255,0.24)",
+        "tarjeta": "linear-gradient(135deg, #4997d0, #1565a8)",
+        "particula": "#ffffff",
+        "lluvia": "#4997d0",
+        "marca": "#ffffff"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#4997d0",
+          "#ffffff"
+        ]
+      },
+      "particulas": [
+        "✦",
+        "★"
+      ],
+      "patron": {
+        "simbolo": "★",
+        "color": "#4997d0"
+      },
+      "marca": "★",
+      "accesorio": "<svg viewBox='0 0 30 24'><rect x='1' y='3' width='9.3' height='18' fill='#4997d0'/><rect x='10.3' y='3' width='9.4' height='18' fill='#fff'/><rect x='19.7' y='3' width='9.3' height='18' fill='#4997d0'/><circle cx='15' cy='12' r='3.4' fill='none' stroke='#2e7d32' stroke-width='1.6'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><rect x='12' y='8' width='4' height='122' rx='2' fill='#9e9e9e'/><circle cx='14' cy='8' r='4' fill='#ffd54a'/><g class='tm-ondea'><rect x='16' y='14' width='26' height='52' fill='#4997d0'/><rect x='42' y='14' width='26' height='52' fill='#ffffff'/><rect x='68' y='14' width='26' height='52' fill='#4997d0'/><circle cx='55' cy='40' r='10' fill='none' stroke='#2e7d32' stroke-width='3'/><circle cx='55' cy='40' r='4' fill='#43a047'/></g></svg>",
+      "textos": {
+        "saludo": "💙🤍💙",
+        "subtitulo": "¡Feliz mes de la Patria! Orgullosamente guatemaltecos.",
+        "tarjeta": "Mes de la Patria",
+        "antes": "Faltan {n} {dias} para el 15 de septiembre",
+        "hoy": "¡Feliz Día de la Independencia, Guatemala!",
+        "despues": "¡Viva Guatemala!",
+        "fechas": {
+          "09-14": "¡Mañana celebramos la Independencia!"
+        }
+      }
+    },
+    {
+      "id": "nino",
+      "nombre": "Día del Niño",
+      "emoji": "🎈",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "09-28",
+        "hasta": "10-01",
+        "dia": "10-01"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 85% 25%, rgba(255,235,59,0.35) 0%, rgba(255,235,59,0) 38%), radial-gradient(circle at 10% 100%, rgba(0,230,118,0.3) 0%, rgba(0,230,118,0) 45%), linear-gradient(120deg, #0b5ea8 0%, #1976d2 55%, #00a0d6 100%)",
+        "chip": "rgba(255,152,0,0.92)",
+        "tarjeta": "linear-gradient(135deg, #ff9800, #f4511e)",
+        "particula": "#fff59d",
+        "lluvia": "#ff9800",
+        "marca": "#ffeb3b"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#f44336",
+          "#ffeb3b",
+          "#4caf50",
+          "#2196f3",
+          "#ff9800",
+          "#9c27b0"
+        ]
+      },
+      "particulas": [
+        "●",
+        "★",
+        "▲",
+        "■"
+      ],
+      "patron": {
+        "simbolo": "★",
+        "color": "#ff9800"
+      },
+      "marca": "★",
+      "accesorio": "<svg viewBox='0 0 24 32'><path d='M12 22 Q10 27 13 31' stroke='#607d8b' stroke-width='1.4' fill='none'/><ellipse cx='12' cy='11' rx='9' ry='10.5' fill='#f44336'/><path d='M10 21 L14 21 L12 23.5 Z' fill='#c62828'/><ellipse cx='8.5' cy='7' rx='2' ry='3' fill='#fff' opacity='.6'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><path d='M30 70 Q36 96 50 128 M58 56 Q56 92 52 128 M82 74 Q72 100 54 128' stroke='#eceff1' stroke-width='1.3' fill='none'/><g class='tm-flota'><ellipse cx='30' cy='50' rx='17' ry='20' fill='#f44336'/><path d='M27 70 L33 70 L30 74 Z' fill='#c62828'/><ellipse cx='24' cy='42' rx='4' ry='6' fill='#fff' opacity='.45'/></g><g class='tm-flota' style='animation-delay:.8s'><ellipse cx='58' cy='34' rx='18' ry='21' fill='#ffeb3b'/><path d='M55 55 L61 55 L58 59 Z' fill='#f9a825'/><ellipse cx='52' cy='26' rx='4' ry='6' fill='#fff' opacity='.5'/></g><g class='tm-flota' style='animation-delay:1.6s'><ellipse cx='82' cy='54' rx='16' ry='19' fill='#2196f3'/><path d='M79 73 L85 73 L82 77 Z' fill='#1565c0'/><ellipse cx='76' cy='46' rx='4' ry='6' fill='#fff' opacity='.45'/></g></svg>",
+      "textos": {
+        "saludo": "🎈",
+        "subtitulo": "¡Que nunca se nos pierda el niño interior!",
+        "tarjeta": "Día del Niño",
+        "antes": "Faltan {n} {dias} para el Día del Niño",
+        "hoy": "¡Feliz Día del Niño!",
+        "despues": "¡Feliz Día del Niño!"
+      }
+    },
+    {
+      "id": "barriletes",
+      "nombre": "Todos los Santos · Barriletes",
+      "emoji": "🍂",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "10-29",
+        "hasta": "11-02",
+        "dia": "11-01"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 25%, rgba(255,213,79,0.35) 0%, rgba(255,213,79,0) 40%), linear-gradient(120deg, #0e4d7a 0%, #2a7db8 50%, #e07b39 100%)",
+        "chip": "rgba(230,81,0,0.9)",
+        "tarjeta": "linear-gradient(135deg, #ef6c00, #c43e00)",
+        "particula": "#ffcc80",
+        "lluvia": "#ef6c00",
+        "marca": "#ffcc80"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#e53935",
+          "#fdd835",
+          "#43a047",
+          "#1e88e5",
+          "#8e24aa",
+          "#fb8c00"
+        ]
+      },
+      "particulas": [
+        "🍂",
+        "🍁"
+      ],
+      "patron": {
+        "simbolo": "◆",
+        "color": "#ef6c00"
+      },
+      "marca": "◆",
+      "accesorio": "",
+      "ilustracion": "<svg viewBox='0 0 104 130'><g class='tm-ondea' style='transform-origin:52px 46px'><circle cx='52' cy='46' r='38' fill='#fdd835'/><path d='M52 46 L52 8 A38 38 0 0 1 84.9 27 Z' fill='#e53935'/><path d='M52 46 L84.9 27 A38 38 0 0 1 84.9 65 Z' fill='#1e88e5'/><path d='M52 46 L84.9 65 A38 38 0 0 1 52 84 Z' fill='#43a047'/><path d='M52 46 L52 84 A38 38 0 0 1 19.1 65 Z' fill='#8e24aa'/><path d='M52 46 L19.1 65 A38 38 0 0 1 19.1 27 Z' fill='#fb8c00'/><circle cx='52' cy='46' r='38' fill='none' stroke='#5d4037' stroke-width='2.5'/><circle cx='52' cy='46' r='22' fill='none' stroke='#fff' stroke-width='2' stroke-dasharray='4 3'/><circle cx='52' cy='46' r='7' fill='#fff'/></g><path d='M52 84 Q44 96 56 104 Q66 112 54 122 Q48 127 52 130' stroke='#5d4037' stroke-width='1.6' fill='none'/><g fill='#e53935'><path d='M50 98 l-6 -3 l1 6 Z'/><path d='M58 110 l6 -3 l-1 6 Z' fill='#1e88e5'/><path d='M52 120 l-6 -3 l1 6 Z' fill='#fdd835'/></g></svg>",
+      "textos": {
+        "saludo": "🍂",
+        "subtitulo": "Temporada de barriletes, fiambre y tradición guatemalteca.",
+        "tarjeta": "Barriletes gigantes",
+        "antes": "Faltan {n} {dias} para el Día de Todos los Santos",
+        "hoy": "Día de Todos los Santos",
+        "despues": "Día de los Fieles Difuntos"
+      }
+    },
+    {
+      "id": "hombre",
+      "nombre": "Día Internacional del Hombre",
+      "emoji": "🎩",
+      "activo": true,
+      "prioridad": 1,
+      "fechas": {
+        "tipo": "fija",
+        "desde": "11-17",
+        "hasta": "11-19",
+        "dia": "11-19"
+      },
+      "colores": {
+        "banner": "radial-gradient(circle at 80% 30%, rgba(128,203,196,0.25) 0%, rgba(128,203,196,0) 40%), linear-gradient(120deg, #102027 0%, #263238 55%, #37474f 100%)",
+        "chip": "rgba(0,150,136,0.9)",
+        "tarjeta": "linear-gradient(135deg, #00897b, #00574f)",
+        "particula": "#b2dfdb",
+        "lluvia": "#26a69a",
+        "marca": "#80cbc4"
+      },
+      "guirnalda": {
+        "tipo": "banderines",
+        "colores": [
+          "#00897b",
+          "#ffffff",
+          "#455a64",
+          "#80cbc4"
+        ]
+      },
+      "particulas": [
+        "★",
+        "✦"
+      ],
+      "patron": {
+        "simbolo": "✦",
+        "color": "#00897b"
+      },
+      "marca": "★",
+      "accesorio": "<svg viewBox='0 0 30 26'><rect x='7' y='2' width='16' height='16' rx='2' fill='#263238'/><rect x='7' y='13' width='16' height='3' fill='#00897b'/><rect x='1' y='17' width='28' height='5' rx='2.5' fill='#263238'/></svg>",
+      "ilustracion": "<svg viewBox='0 0 104 130'><g class='tm-late' style='transform-origin:52px 64px'><path d='M14 44 L46 58 L46 70 L14 84 Z' fill='#00897b'/><path d='M90 44 L58 58 L58 70 L90 84 Z' fill='#00897b'/><rect x='44' y='54' width='16' height='20' rx='4' fill='#00695c'/><path d='M20 52 L40 60 M20 76 L40 68 M84 52 L64 60 M84 76 L64 68' stroke='#4db6ac' stroke-width='2'/></g></svg>",
+      "textos": {
+        "saludo": "🎩",
+        "subtitulo": "Feliz Día Internacional del Hombre a nuestros compañeros.",
+        "tarjeta": "Día del Hombre",
+        "antes": "Faltan {n} {dias} para el Día del Hombre",
+        "hoy": "¡Feliz Día Internacional del Hombre!",
+        "despues": "¡Feliz Día del Hombre!"
+      }
+    }
+  ]
+}

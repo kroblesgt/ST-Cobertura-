@@ -538,32 +538,77 @@
   .sec-help { font-size: 12.5px; color: var(--muted); margin: -8px 0 12px; }
   .pend-item { box-shadow: inset 4px 0 0 #f5a300; background: #fffcf4 !important; }
 
-  /* ================= TEMPORADA NAVIDEÑA (se activa sola del 20 nov al 6 ene) ================= */
-  body.navidad .welcome-banner { background: radial-gradient(circle at 78% 30%, rgba(255,196,92,0.28) 0%, rgba(255,196,92,0) 40%), radial-gradient(circle at 10% 110%, rgba(31,164,99,0.35) 0%, rgba(31,164,99,0) 45%), linear-gradient(120deg, #0b2a4a 0%, #102f57 55%, #0e3b3a 100%); padding-top: 44px; }
-  body.navidad .welcome-banner::after { border-color: rgba(255,255,255,0.04); }
-  .xmas-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; border-radius: inherit; }
-  .xmas-lights { position: absolute; top: -2px; left: 0; right: 0; height: 34px; display: flex; justify-content: space-around; padding: 0 10px; }
-  .xmas-lights svg.wire { position: absolute; inset: 0; width: 100%; height: 34px; }
-  .xmas-lights i { position: relative; width: 9px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: var(--y, 10px); background: var(--c); box-shadow: 0 2px 12px 2px var(--c); animation: xmasGlow 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  .xmas-lights i::before { content: ''; position: absolute; top: -4px; left: 2px; width: 5px; height: 5px; border-radius: 1px; background: #5b6b7c; }
-  @keyframes xmasGlow { 0%, 100% { opacity: 1; box-shadow: 0 2px 14px 3px var(--c); } 50% { opacity: .35; box-shadow: 0 0 2px 0 var(--c); } }
-  .xmas-snow span { position: absolute; top: -10px; color: #fff; opacity: .8; font-size: var(--s, 10px); animation: xmasFall var(--t, 9s) linear infinite; animation-delay: var(--d, 0s); left: var(--x, 50%); text-shadow: 0 0 4px rgba(255,255,255,.6); }
-  @keyframes xmasFall { 0% { transform: translate(0, -10px) rotate(0deg); } 50% { transform: translate(14px, 110px) rotate(180deg); } 100% { transform: translate(-6px, 240px) rotate(360deg); opacity: .1; } }
-  .xmas-tree { position: absolute; right: 330px; bottom: -6px; width: 104px; height: 130px; opacity: .95; filter: drop-shadow(0 6px 18px rgba(0,0,0,.35)); }
-  .xmas-tree .orn { animation: xmasGlow 2.8s ease-in-out infinite; }
-  .xmas-tree .star { transform-origin: 52px 14px; animation: xmasStar 3s ease-in-out infinite; }
-  @keyframes xmasStar { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px #ffd54a); } 50% { transform: scale(1.12); filter: drop-shadow(0 0 10px #ffd54a); } }
-  .xmas-cd { background: rgba(214, 40, 57, 0.85) !important; color: #fff !important; }
-  .xmas-toggle { position: absolute; top: 12px; right: 14px; z-index: 3; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 20px; font: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 10px; cursor: pointer; }
-  .xmas-toggle:hover { background: rgba(255,255,255,.22); }
-  body.navidad .brand-logo { position: relative; overflow: visible; }
-  body.navidad .brand-logo::after { content: ''; position: absolute; top: -13px; right: -10px; width: 30px; height: 26px; transform: rotate(18deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M3 21 C6 9 14 2 22 4 C26 5 27 10 27 14 L24 13 C22 9 19 8 16 10 C12 13 11 18 11 21 Z' fill='%23d62839'/%3E%3Crect x='1' y='19' width='16' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='16' r='3.4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; pointer-events: none; }
-  .xmas-page-snow { position: fixed; inset: 0; pointer-events: none; z-index: 9000; overflow: hidden; transition: opacity 1.5s; }
-  .xmas-page-snow span { position: absolute; top: -20px; color: #9cc9ee; text-shadow: 0 0 3px rgba(255,255,255,.9); font-size: var(--s, 14px); left: var(--x); animation: xmasPage var(--t, 7s) linear forwards; animation-delay: var(--d, 0s); opacity: .9; }
-  @keyframes xmasPage { to { transform: translate(var(--dx, 20px), 105vh) rotate(300deg); } }
-  @media (max-width: 1250px) { .xmas-tree { display: none; } }
-  @media (max-width: 768px) { .xmas-lights i:nth-child(odd) { display: none; } body.navidad .welcome-banner { padding-top: 40px; } .xmas-toggle { top: 10px; right: 10px; } }
-  @media (prefers-reduced-motion: reduce) { .xmas-lights i, .xmas-snow span, .xmas-tree .orn, .xmas-tree .star { animation: none !important; } .xmas-snow, .xmas-page-snow { display: none; } }
+  /* ================= TEMAS POR TEMPORADA (motor genérico; los temas viven en Firebase / temas.json) ================= */
+  body.tema-on .welcome-banner { background: var(--tm-banner); padding-top: 44px; }
+  body.tema-on .welcome-banner::after { border-color: rgba(255,255,255,0.04); }
+  .tm-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; border-radius: inherit; }
+  .tm-garl { position: absolute; top: -2px; left: 0; right: 0; height: 34px; display: flex; justify-content: space-around; padding: 0 10px; pointer-events: none; }
+  .tm-garl svg.wire { position: absolute; inset: 0; width: 100%; height: 34px; }
+  .tm-garl i.b { position: relative; width: 9px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: var(--y, 10px); background: var(--c); box-shadow: 0 2px 12px 2px var(--c); animation: tmGlow 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .tm-garl i.b::before { content: ''; position: absolute; top: -4px; left: 2px; width: 5px; height: 5px; border-radius: 1px; background: #5b6b7c; }
+  .tm-garl i.f { position: relative; width: 16px; height: 19px; margin-top: calc(var(--y, 10px) - 6px); background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: tmSway 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); opacity: .95; }
+  @keyframes tmGlow { 0%, 100% { opacity: 1; box-shadow: 0 2px 14px 3px var(--c); } 50% { opacity: .35; box-shadow: 0 0 2px 0 var(--c); } }
+  @keyframes tmSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  .tm-part span { position: absolute; top: -12px; color: var(--tm-part, #fff); opacity: .8; font-size: var(--s, 10px); animation: tmFall var(--t, 9s) linear infinite; animation-delay: var(--d, 0s); left: var(--x, 50%); text-shadow: 0 0 4px rgba(255,255,255,.5); line-height: 1; }
+  @keyframes tmFall { 0% { transform: translate(0, -10px) rotate(0deg); } 50% { transform: translate(14px, 110px) rotate(180deg); } 100% { transform: translate(-6px, 240px) rotate(360deg); opacity: .1; } }
+  .tm-ilus { position: absolute; right: 330px; bottom: -6px; width: 104px; height: 130px; filter: drop-shadow(0 6px 18px rgba(0,0,0,.35)); }
+  .tm-ilus svg { width: 100%; height: 100%; overflow: visible; }
+  .tm-ilus.emoji { font-size: 86px; line-height: 130px; text-align: center; }
+  .tm-brilla { animation: tmGlowSvg 2.8s ease-in-out infinite; }
+  @keyframes tmGlowSvg { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .tm-late { transform-box: fill-box; transform-origin: center; animation: tmLate 3s ease-in-out infinite; }
+  @keyframes tmLate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  .tm-flota { animation: tmFlota 4s ease-in-out infinite; }
+  @keyframes tmFlota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .tm-ondea { transform-box: fill-box; transform-origin: left center; animation: tmOndea 3.5s ease-in-out infinite; }
+  @keyframes tmOndea { 0%, 100% { transform: skewY(0deg); } 50% { transform: skewY(-3deg); } }
+  .tm-chip { background: var(--tm-chip) !important; color: #fff !important; }
+  .tm-toggle { position: absolute; top: 12px; right: 14px; z-index: 3; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 20px; font: inherit; font-size: 11.5px; font-weight: 600; padding: 4px 10px; cursor: pointer; }
+  .tm-toggle:hover { background: rgba(255,255,255,.22); }
+  .tm-acc { position: absolute; top: -13px; right: -10px; width: 30px; height: 26px; transform: rotate(18deg); pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1; z-index: 2; }
+  .tm-acc svg { width: 100%; height: 100%; }
+  .user-avatar .tm-acc { top: -11px; right: -8px; width: 24px; height: 21px; font-size: 14px; }
+  body.tema-on .brand-logo, body.tema-on .user-avatar { position: relative; overflow: visible; }
+  .tm-lluvia { position: fixed; inset: 0; pointer-events: none; z-index: 9000; overflow: hidden; transition: opacity 1.5s; }
+  .tm-lluvia span { position: absolute; top: -20px; color: var(--tm-lluvia, #9cc9ee); text-shadow: 0 0 3px rgba(255,255,255,.9); font-size: var(--s, 14px); left: var(--x); animation: tmPage var(--t, 7s) linear forwards; animation-delay: var(--d, 0s); opacity: .9; line-height: 1; }
+  @keyframes tmPage { to { transform: translate(var(--dx, 20px), 105vh) rotate(300deg); } }
+  body.tema-on .main-wrapper > header { position: relative; z-index: 20; overflow: visible; }
+  .tm-garl.sm { top: auto; bottom: -13px; height: 16px; padding: 0 18px; z-index: 21; }
+  .tm-garl.sm svg.wire { height: 8px; }
+  .tm-garl.sm i.b { width: 6px; height: 9px; margin-top: var(--y, 4px); box-shadow: 0 1px 7px 1px var(--c); animation-duration: 3.2s; opacity: .9; }
+  .tm-garl.sm i.b::before { top: -3px; left: 1.5px; width: 3px; height: 3px; background: #7b8a99; }
+  .tm-garl.sm i.f { width: 10px; height: 12px; margin-top: calc(var(--y, 4px) - 4px); }
+  body.tema-on .main-wrapper { background-color: var(--bg); background-image: var(--tm-patron, none); }
+  @media (min-width: 769px) { body.tema-on .sidebar { position: relative; } }
+  .tm-side-part { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .tm-side-part span { position: absolute; top: -12px; color: var(--tm-part, #fff); opacity: .35; font-size: var(--s, 9px); left: var(--x); animation: tmSide var(--t, 16s) linear infinite; animation-delay: var(--d, 0s); line-height: 1; }
+  @keyframes tmSide { 0% { transform: translate(0, -10px) rotate(0); } 50% { transform: translate(10px, 50vh) rotate(180deg); } 100% { transform: translate(-6px, 102vh) rotate(360deg); } }
+  body.tema-on .sidebar-header, body.tema-on .sidebar-menu, body.tema-on .tm-card { position: relative; z-index: 1; }
+  .tm-card { margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; background: var(--tm-card); color: #fff; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .tm-card .xs-ic { font-size: 22px; line-height: 1; }
+  .tm-card .xs-t { font-size: 12.5px; font-weight: 700; line-height: 1.25; flex: 1; min-width: 0; }
+  .tm-card .xs-t small { display: block; font-weight: 500; opacity: .85; font-size: 11px; }
+  .tm-card button { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 13px; flex-shrink: 0; }
+  .tm-card button.off { opacity: .55; text-decoration: line-through; }
+  body.sb-collapsed .tm-card { margin: 0 10px 14px; padding: 8px 0; justify-content: center; } body.sb-collapsed .tm-card .xs-t, body.sb-collapsed .tm-card button { display: none; } body.sb-collapsed .tab-btn.active::after { display: none !important; }
+  body.tema-on .tab-btn.active::after { content: var(--tm-marca-txt, '✦'); margin-left: auto; color: var(--tm-marca, #ffd54a); font-size: 11px; text-shadow: 0 0 6px var(--tm-marca, #ffd54a); }
+  #barTemaPreview { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9600; background: #0a2240; color: #fff; padding: 8px 10px 8px 16px; border-radius: 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; box-shadow: 0 10px 26px rgba(0,0,0,.3); max-width: calc(100vw - 24px); }
+  #barTemaPreview button { background: #fff; color: var(--blue); border: none; border-radius: 8px; padding: 6px 10px; font: inherit; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  @media (max-width: 1250px) { .tm-ilus { display: none; } }
+  @media (max-width: 768px) { .tm-garl:not(.sm) i:nth-of-type(odd) { display: none; } .tm-garl.sm i:not(:nth-of-type(3n)) { display: none; } body.tema-on .welcome-banner { padding-top: 40px; } .tm-toggle { top: 10px; right: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .tm-garl i, .tm-part span, .tm-side-part span, .tm-brilla, .tm-late, .tm-flota, .tm-ondea { animation: none !important; } .tm-part, .tm-side-part, .tm-lluvia { display: none; } }
+  /* Ajustes › Temas */
+  .tmA-row { display: grid; grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, 1.6fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--border-soft); border-radius: 12px; background: #fff; margin-bottom: 8px; }
+  .tmA-row.hoy { border-color: var(--light-blue); box-shadow: 0 0 0 3px rgba(0,159,227,.12); }
+  .tmA-row.off { opacity: .55; }
+  .tmA-em { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .tmA-n b { display: block; color: var(--blue); font-size: 14px; } .tmA-n small { color: var(--muted); font-size: 12px; }
+  .tmA-f { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .tmA-f input { width: 78px; padding: 6px 8px; border: 1px solid var(--border-soft); border-radius: 8px; font: inherit; font-size: 12.5px; }
+  .tmA-act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .tmA-act .btn { padding: 6px 10px; font-size: 12px; }
+  .tmA-tag { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--light-blue); border-radius: 10px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+  @media (max-width: 900px) { .tmA-row { grid-template-columns: 44px minmax(0, 1fr); } .tmA-f, .tmA-act { grid-column: 1 / -1; justify-content: flex-start; } }
   /* Barra de "versión nueva" */
   #barVersion { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9500; background: #0a2240; color: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 12px 30px rgba(10,34,64,.35); font-size: 13.5px; max-width: calc(100vw - 24px); animation: barVerIn .35s ease; }
   #barVersion b { font-weight: 700; }
@@ -571,30 +616,6 @@
   #barVersion button { background: var(--light-blue); color: #fff; border: none; border-radius: 9px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
   #barVersion button:hover { background: #0aa9ee; }
   @keyframes barVerIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
-  /* ---- Ambiente navideño permanente (discreto) en toda la intranet ---- */
-  body.navidad .main-wrapper > header { position: relative; z-index: 20; overflow: visible; }
-  .xmas-hdr { position: absolute; left: 0; right: 0; bottom: -13px; height: 16px; pointer-events: none; display: flex; justify-content: space-around; padding: 0 18px; z-index: 21; }
-  .xmas-hdr svg.wire { position: absolute; left: 0; top: 0; width: 100%; height: 8px; }
-  .xmas-hdr i { position: relative; width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: var(--y, 4px); background: var(--c); box-shadow: 0 1px 7px 1px var(--c); animation: xmasGlow 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); opacity: .9; }
-  .xmas-hdr i::before { content: ''; position: absolute; top: -3px; left: 1.5px; width: 3px; height: 3px; border-radius: 1px; background: #7b8a99; }
-  body.navidad .main-wrapper { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23009fe3' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cg transform='translate(30 34)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M0-9-2.5-6.5M0-9 2.5-6.5M0 9-2.5 6.5M0 9 2.5 6.5'/%3E%3C/g%3E%3Cg transform='translate(112 96) scale(.7)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M0-9-2.5-6.5M0-9 2.5-6.5M0 9-2.5 6.5M0 9 2.5 6.5'/%3E%3C/g%3E%3Cg transform='translate(70 140) scale(.5)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-  @media (min-width: 769px) { body.navidad .sidebar { position: relative; } }
-  .xmas-side-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-  .xmas-side-snow span { position: absolute; top: -12px; color: #fff; opacity: .35; font-size: var(--s, 9px); left: var(--x); animation: xmasSide var(--t, 16s) linear infinite; animation-delay: var(--d, 0s); }
-  @keyframes xmasSide { 0% { transform: translate(0, -10px) rotate(0); } 50% { transform: translate(10px, 50vh) rotate(180deg); } 100% { transform: translate(-6px, 102vh) rotate(360deg); } }
-  body.navidad .sidebar-header, body.navidad .sidebar-menu, body.navidad .xmas-side { position: relative; z-index: 1; }
-  .xmas-side { margin: 0 14px 14px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(214,40,57,.9), rgba(160,22,40,.9)); color: #fff; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
-  .xmas-side .xs-ic { font-size: 22px; line-height: 1; }
-  .xmas-side .xs-t { font-size: 12.5px; font-weight: 700; line-height: 1.25; flex: 1; min-width: 0; }
-  .xmas-side .xs-t small { display: block; font-weight: 500; opacity: .85; font-size: 11px; }
-  .xmas-side button { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 13px; flex-shrink: 0; }
-  .xmas-side button.off { opacity: .55; text-decoration: line-through; }
-  body.sb-collapsed .xmas-side { margin: 0 10px 14px; padding: 8px 0; justify-content: center; } body.sb-collapsed .xmas-side .xs-t, body.sb-collapsed .xmas-side button { display: none; } body.sb-collapsed .tab-btn.active::after { display: none; }
-  body.navidad .user-avatar { position: relative; overflow: visible; }
-  body.navidad .user-avatar::after { content: ''; position: absolute; top: -11px; right: -8px; width: 24px; height: 21px; transform: rotate(20deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M3 21 C6 9 14 2 22 4 C26 5 27 10 27 14 L24 13 C22 9 19 8 16 10 C12 13 11 18 11 21 Z' fill='%23d62839'/%3E%3Crect x='1' y='19' width='16' height='6' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='16' r='3.4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; pointer-events: none; }
-  body.navidad .tab-btn.active::after { content: '✦'; margin-left: auto; color: #ffd54a; font-size: 11px; text-shadow: 0 0 6px rgba(255,213,74,.8); }
-  @media (max-width: 768px) { .xmas-hdr i:not(:nth-child(3n)) { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .xmas-hdr i, .xmas-side-snow span { animation: none !important; } .xmas-side-snow { display: none; } }
   /* ---- Inicio limpio: una sola lista "Para ti" + columna lateral ---- */
   .home-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
   .home-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -991,6 +1012,7 @@
                     <button id="menuAjsProc" class="ajs-menu-btn hidden" onclick="window.showAjsView('proc')"><i class="fa-solid fa-file-code" style="width:20px;"></i> Procedimientos</button>
                     <button id="menuAjsAvi" class="ajs-menu-btn hidden" onclick="window.showAjsView('avi')"><i class="fa-solid fa-bullhorn" style="width:20px;"></i> Avisos</button>
                     <button id="menuAjsCol" class="ajs-menu-btn hidden" onclick="window.showAjsView('col')"><i class="fa-solid fa-palette" style="width:20px;"></i> Colores</button>
+                    <button id="menuAjsTem" class="ajs-menu-btn hidden" onclick="window.showAjsView('tem')"><i class="fa-solid fa-wand-magic-sparkles" style="width:20px;"></i> Temas</button>
                 </div>
 
                 <div class="ajs-content">
@@ -1071,6 +1093,7 @@
 
                     <!-- VISTA: ESTADÍSTICAS -->
                     <div id="ajsViewEst" class="hidden"><div id="estContainer"></div></div>
+                    <div id="ajsViewTem" class="hidden"></div>
 
                     <!-- VISTA: USUARIOS -->
                     <div id="ajsViewUsr" class="hidden">
@@ -1957,81 +1980,261 @@
       setTimeout(ir, 300);
   };
 
-  // ================= TEMPORADA NAVIDEÑA =================
-  // Se activa sola del 20 de noviembre al 6 de enero. Cada persona puede apagar la nieve (se recuerda en su navegador).
-  window.esTemporadaNavidad = function(d = new Date()) { const m = d.getMonth(), dia = d.getDate(); return (m === 10 && dia >= 20) || m === 11 || (m === 0 && dia <= 6); };
-  window.textoTemporada = function(d = new Date()) {
-      const m = d.getMonth(), dia = d.getDate();
-      if (m === 11 && dia === 24) return '🎄 ¡Hoy es Nochebuena!';
-      if (m === 11 && dia === 25) return '🎁 ¡Feliz Navidad!';
-      if (m === 11 && dia >= 26 && dia <= 30) return '✨ ¡Felices fiestas!';
-      if (m === 11 && dia === 31) return '🎆 ¡Feliz fin de año!';
-      if (m === 0) return `🎆 ¡Feliz ${d.getFullYear()}!`;
-      const nav = new Date(d.getFullYear(), 11, 25); const faltan = Math.ceil((nav - new Date(d.getFullYear(), m, dia)) / 86400000);
-      return `🎄 Faltan ${faltan} días para Navidad`;
+  // ================= TEMAS POR TEMPORADA =================
+  // El HTML solo trae el "motor". Los temas (fechas, colores, textos y dibujos) viven en Firebase, en configuracion/temas,
+  // y el administrador los maneja en Ajustes › Temas. Si ese documento todavía no existe, se usa temas.json
+  // (publicado junto a la intranet) como catálogo predeterminado. Cada persona puede apagar las animaciones.
+  let TEMAS_CFG = null, TEMA_PREVIEW = null, TEMA_APLICADO = '', TEMAS_ESCUCHANDO = false, TEMAS_EDIT = null;
+  const TM_SALUDO_ORIG = { emoji: ' 👋', sub: 'Aquí tienes lo que necesitas saber hoy.' };
+  const tmDia = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const tmMD = (y, s) => { const [m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const tmMas = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const tmKey = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  // Domingo de Resurrección (algoritmo de Meeus/Jones/Butcher)
+  window.pascua = function(y) {
+      const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
   };
-  window.nieveApagada = () => { try { return localStorage.getItem('distelsa_nieve_off') === '1'; } catch(e) { return false; } };
-  window.toggleNieve = function(ev) {
+  // Rango del tema en el ciclo que empieza en el año y.
+  window.rangoTemaAnio = function(t, y) {
+      const f = t.fechas || {};
+      if (f.tipo === 'pascua') { const p = window.pascua(y); return { desde: tmMas(p, f.desdeOff || 0), hasta: tmMas(p, f.hastaOff || 0), dia: tmMas(p, f.diaOff ?? f.desdeOff ?? 0), pascua: p }; }
+      if (!f.desde || !f.hasta) return null;
+      const desde = tmMD(y, f.desde); let hasta = tmMD(y, f.hasta); if (hasta < desde) hasta = tmMD(y + 1, f.hasta);
+      let dia = f.dia ? tmMD(y, f.dia) : hasta; if (dia < desde) dia = tmMD(y + 1, f.dia);
+      return { desde, hasta, dia };
+  };
+  window.rangoTema = function(t, hoy = new Date()) {
+      const H = tmDia(hoy);
+      for (const y of [H.getFullYear() - 1, H.getFullYear()]) { const r = window.rangoTemaAnio(t, y); if (r && H >= r.desde && H <= r.hasta) return r; }
+      return null;
+  };
+  window.proximoRangoTema = function(t, hoy = new Date()) {
+      const H = tmDia(hoy);
+      for (const y of [H.getFullYear() - 1, H.getFullYear(), H.getFullYear() + 1]) { const r = window.rangoTemaAnio(t, y); if (r && r.hasta >= H) return r; }
+      return null;
+  };
+  window.textoTema = function(t, r, hoy = new Date()) {
+      const H = tmDia(hoy), x = t.textos || {}; if (!r) return x.tarjeta || t.nombre || '';
+      const n = Math.round((r.dia - H) / 86400000);
+      let s = (x.fechas && x.fechas[tmKey(H)]) || null;
+      if (!s && x.pascua && r.pascua) s = x.pascua[String(Math.round((H - r.pascua) / 86400000))] || null;
+      if (!s) s = n > 0 ? (x.antes || x.hoy || '') : n === 0 ? (x.hoy || x.antes || '') : (x.despues || x.hoy || '');
+      s = s.replace(/\{n\}/g, n).replace(/\{dias\}/g, n === 1 ? 'día' : 'días').replace(/\{anio\}/g, (n > 0 ? r.dia : H).getFullYear());
+      return s.replace(/\bFaltan 1 día\b/, 'Falta 1 día');
+  };
+  window.temaDeHoy = function(hoy = new Date()) {
+      const cfg = TEMAS_CFG; if (!cfg || !Array.isArray(cfg.temas)) return null;
+      const forzar = id => { const t = cfg.temas.find(x => x.id === id); return t ? { t, r: window.rangoTema(t, hoy) || window.proximoRangoTema(t, hoy) } : null; };
+      if (TEMA_PREVIEW) return forzar(TEMA_PREVIEW);
+      if (cfg.activo === false || cfg.forzado === 'ninguno') return null;
+      if (cfg.forzado) return forzar(cfg.forzado);
+      return cfg.temas.filter(t => t.activo !== false).map(t => ({ t, r: window.rangoTema(t, hoy) })).filter(x => x.r)
+          .sort((a, b) => (b.t.prioridad || 0) - (a.t.prioridad || 0))[0] || null;
+  };
+
+  window.animTemaApagada = () => { try { return localStorage.getItem('distelsa_tema_anim_off') === '1' || localStorage.getItem('distelsa_nieve_off') === '1'; } catch(e) { return false; } };
+  window.toggleAnimTema = function(ev) {
       if (ev) ev.stopPropagation();
-      try { localStorage.setItem('distelsa_nieve_off', window.nieveApagada() ? '0' : '1'); } catch(e) {}
-      window.aplicarNavidad();
+      const off = !window.animTemaApagada();
+      try { localStorage.setItem('distelsa_tema_anim_off', off ? '1' : '0'); localStorage.setItem('distelsa_nieve_off', off ? '1' : '0'); } catch(e) {}
+      document.querySelectorAll('.tm-part, .tm-side-part').forEach(x => x.innerHTML = ''); window.aplicarTema(true);
   };
-  window.lucesHtml = function(n, svgWire) {
-      const colores = ['#ff4d5e', '#ffd54a', '#34d17c', '#4fc3ff', '#ff8a3d']; let h = svgWire || '';
-      for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1); h += `<i style="--c:${colores[i % colores.length]}; --d:${(i % 5) * 0.55}s; --y:${Math.round(3 + 3 * Math.abs(Math.sin(t * Math.PI * 6)))}px"></i>`; }
+  window.toggleNieve = window.toggleAnimTema; // compatibilidad
+
+  const tmGuirnalda = (g, n, peq) => {
+      if (!g || !g.tipo || g.tipo === 'ninguna') return '';
+      const cols = (g.colores && g.colores.length) ? g.colores : ['#ff4d5e', '#ffd54a', '#34d17c', '#4fc3ff'];
+      const wire = peq ? `<svg class="wire" preserveAspectRatio="none" viewBox="0 0 100 8"><path d="M0 1 ${Array.from({ length: 20 }, (_, i) => (i ? 'T' : 'Q2.5 6 ') + (5 * (i + 1)) + ' 1').join(' ')}" stroke="rgba(90,110,130,.35)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg>`
+          : `<svg class="wire" preserveAspectRatio="none" viewBox="0 0 100 34"><path d="M0 4 Q6.25 14 12.5 4 T25 4 T37.5 4 T50 4 T62.5 4 T75 4 T87.5 4 T100 4" stroke="rgba(255,255,255,.3)" stroke-width=".35" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+      let h = wire; const cls = g.tipo === 'banderines' ? 'f' : 'b';
+      for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1); const amp = peq ? 3 : 5, base = peq ? 3 : 9; h += `<i class="${cls}" style="--c:${cols[i % cols.length]}; --d:${((i % 5) * (peq ? .55 : .45)).toFixed(2)}s; --y:${Math.round(base + amp * Math.abs(Math.sin(t * Math.PI * (peq ? 6 : 4))))}px"></i>`; }
       return h;
   };
-  window.aplicarNavidadGlobal = function(on) {
-      const hdr = document.querySelector('.main-wrapper > header'), side = document.getElementById('appSidebar');
-      let g = document.getElementById('xmasHdr'), ss = document.getElementById('xmasSideSnow'), card = document.getElementById('xmasSide');
-      if (!on) { [g, ss, card].forEach(x => x && x.remove()); return; }
-      if (hdr && !g) { g = document.createElement('div'); g.id = 'xmasHdr'; g.className = 'xmas-hdr'; g.setAttribute('aria-hidden', 'true');
-          g.innerHTML = window.lucesHtml(40, `<svg class="wire" preserveAspectRatio="none" viewBox="0 0 100 8"><path d="M0 1 Q2.5 6 5 1 T10 1 T15 1 T20 1 T25 1 T30 1 T35 1 T40 1 T45 1 T50 1 T55 1 T60 1 T65 1 T70 1 T75 1 T80 1 T85 1 T90 1 T95 1 T100 1" stroke="rgba(90,110,130,.35)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg>`); hdr.appendChild(g); }
-      if (side && !ss) { ss = document.createElement('div'); ss.id = 'xmasSideSnow'; ss.className = 'xmas-side-snow'; ss.setAttribute('aria-hidden', 'true'); side.prepend(ss); }
-      if (side && !card) { card = document.createElement('div'); card.id = 'xmasSide'; card.className = 'xmas-side';
-          card.innerHTML = `<span class="xs-ic">🎄</span><div class="xs-t"><span id="xmasSideTxt"></span><small>Ambiente navideño ST</small></div><button type="button" id="xmasSideBtn" onclick="window.toggleNieve(event)" title="Apagar o encender la nieve">❄</button>`; side.appendChild(card); }
-      if (ss) { if (window.nieveApagada()) ss.innerHTML = ''; else if (!ss.children.length) { let h = ''; for (let i = 0; i < 16; i++) h += `<span style="--x:${Math.round(Math.random() * 100)}%; --s:${7 + Math.round(Math.random() * 6)}px; --t:${14 + Math.random() * 10}s; --d:${-Math.random() * 24}s">❄</span>`; ss.innerHTML = h; } }
-      const st = document.getElementById('xmasSideTxt'); if (st) st.textContent = window.textoTemporada().replace(/^\S+\s/, '');
-      const sb = document.getElementById('xmasSideBtn'); if (sb) { sb.classList.toggle('off', window.nieveApagada()); sb.title = window.nieveApagada() ? 'Encender nieve' : 'Apagar nieve'; }
+  const tmParticulas = (chars, n, minS, varS, minT, varT) => { const c = (chars && chars.length) ? chars : ['❄']; let h = ''; for (let i = 0; i < n; i++) h += `<span style="--x:${Math.round(Math.random() * 100)}%; --s:${minS + Math.round(Math.random() * varS)}px; --t:${(minT + Math.random() * varT).toFixed(1)}s; --d:${(-Math.random() * (minT + varT)).toFixed(1)}s">${window.esc(c[i % c.length])}</span>`; return h; };
+  const tmPatron = p => {
+      if (!p || !p.simbolo) return 'none';
+      const sim = window.esc(p.simbolo), col = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? p.color : '#009fe3';
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='${col}' fill-opacity='.09' font-family='Segoe UI Symbol, Arial' text-anchor='middle'><text x='30' y='42' font-size='20'>${sim}</text><text x='112' y='104' font-size='14'>${sim}</text><text x='70' y='148' font-size='10'>${sim}</text></g></svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   };
-  window.aplicarNavidad = function() {
-      const on = window.esTemporadaNavidad(); document.body.classList.toggle('navidad', on);
-      window.aplicarNavidadGlobal(on);
-      const banner = document.querySelector('#moduloInicio .welcome-banner'); if (!banner) return;
-      let deco = banner.querySelector('.xmas-deco'), btn = banner.querySelector('.xmas-toggle');
-      if (!on) { if (deco) deco.remove(); if (btn) btn.remove(); return; }
-      if (!deco) {
-          deco = document.createElement('div'); deco.className = 'xmas-deco'; deco.setAttribute('aria-hidden', 'true');
-          const colores = ['#ff4d5e', '#ffd54a', '#34d17c', '#4fc3ff', '#ff8a3d'];
-          const n = 26; let luces = '';
-          for (let i = 0; i < n; i++) { const t = i / (n - 1); const y = 6 + Math.sin(t * Math.PI * 4) * -4 + 10 * Math.sin(t * Math.PI) * 0; luces += `<i style="--c:${colores[i % colores.length]}; --d:${(i % 5) * 0.45}s; --y:${Math.round(9 + 5 * Math.abs(Math.sin(t * Math.PI * 4)))}px"></i>`; }
-          const tree = `<svg class="xmas-tree" viewBox="0 0 104 130"><rect x="45" y="108" width="14" height="18" rx="2" fill="#6b4226"/>
-              <polygon points="52,18 20,64 84,64" fill="#1f8f55"/><polygon points="52,38 12,90 92,90" fill="#1a7f4b"/><polygon points="52,60 4,112 100,112" fill="#157043"/>
-              <path d="M30 60 Q52 70 74 58 M22 86 Q52 98 82 84 M14 108 Q52 120 92 106" stroke="#ffd54a" stroke-width="2" fill="none" opacity=".8"/>
-              <circle class="orn" cx="40" cy="56" r="3.6" fill="#ff4d5e"/><circle class="orn" cx="64" cy="60" r="3.6" fill="#4fc3ff" style="animation-delay:.7s"/><circle class="orn" cx="32" cy="82" r="3.8" fill="#ffd54a" style="animation-delay:1.2s"/>
-              <circle class="orn" cx="58" cy="88" r="3.8" fill="#ff4d5e" style="animation-delay:.3s"/><circle class="orn" cx="76" cy="80" r="3.6" fill="#34d17c" style="animation-delay:1.6s"/><circle class="orn" cx="24" cy="104" r="3.8" fill="#4fc3ff" style="animation-delay:.9s"/>
-              <circle class="orn" cx="50" cy="108" r="3.8" fill="#ffd54a" style="animation-delay:1.9s"/><circle class="orn" cx="80" cy="104" r="3.8" fill="#ff4d5e" style="animation-delay:.5s"/>
-              <polygon class="star" points="52,4 55.5,11.5 63.5,12 57.3,17 59.4,25 52,20.6 44.6,25 46.7,17 40.5,12 48.5,11.5" fill="#ffd54a"/></svg>`;
-          deco.innerHTML = `<div class="xmas-lights"><svg class="wire" preserveAspectRatio="none" viewBox="0 0 100 34"><path d="M0 4 Q6.25 14 12.5 4 T25 4 T37.5 4 T50 4 T62.5 4 T75 4 T87.5 4 T100 4" stroke="rgba(255,255,255,.28)" stroke-width=".35" fill="none" vector-effect="non-scaling-stroke"/></svg>${luces}</div><div class="xmas-snow"></div>${tree}`;
-          banner.prepend(deco);
-          btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xmas-toggle'; btn.onclick = window.toggleNieve; banner.appendChild(btn);
-          // Lluvia corta de nieve sobre toda la página, una vez por día.
-          try { const k = 'distelsa_nieve_dia'; const hoy = new Date().toDateString(); if (!window.nieveApagada() && localStorage.getItem(k) !== hoy) { localStorage.setItem(k, hoy); window.nevadaInicial(); } } catch(e) {}
+  const tmQuitar = () => {
+      document.body.classList.remove('tema-on'); document.body.removeAttribute('data-tema');
+      ['--tm-banner', '--tm-chip', '--tm-card', '--tm-part', '--tm-lluvia', '--tm-marca', '--tm-marca-txt', '--tm-patron'].forEach(v => document.body.style.removeProperty(v));
+      document.querySelectorAll('[data-tm]').forEach(x => x.remove());
+      const css = document.getElementById('temaCss'); if (css) css.textContent = '';
+      const h2 = document.querySelector('#moduloInicio .welcome-banner h2'); if (h2 && h2.lastChild && h2.lastChild.nodeType === 3) h2.lastChild.textContent = TM_SALUDO_ORIG.emoji;
+      const sub = document.querySelector('#moduloInicio .welcome-banner p'); if (sub) sub.textContent = TM_SALUDO_ORIG.sub;
+      TEMA_APLICADO = '';
+  };
+  // Dibuja (o quita) el tema que corresponde hoy. forzar = volver a dibujar aunque sea el mismo.
+  window.aplicarTema = function(forzar) {
+      const x = window.temaDeHoy();
+      if (!x) { if (TEMA_APLICADO) tmQuitar(); return; }
+      const { t, r } = x, c = t.colores || {}, anim = !window.animTemaApagada();
+      const firma = t.id + '|' + JSON.stringify(t).length + '|' + (TEMA_PREVIEW || '');
+      if (forzar || firma !== TEMA_APLICADO) { tmQuitar(); TEMA_APLICADO = firma; }
+      const B = document.body; B.classList.add('tema-on'); B.dataset.tema = t.id;
+      const setV = (k, v) => { if (v) B.style.setProperty(k, v); };
+      setV('--tm-banner', c.banner); setV('--tm-chip', c.chip); setV('--tm-card', c.tarjeta); setV('--tm-part', c.particula); setV('--tm-lluvia', c.lluvia); setV('--tm-marca', c.marca);
+      B.style.setProperty('--tm-marca-txt', JSON.stringify(t.marca || '✦')); B.style.setProperty('--tm-patron', tmPatron(t.patron));
+      let css = document.getElementById('temaCss'); if (!css) { css = document.createElement('style'); css.id = 'temaCss'; document.head.appendChild(css); } css.textContent = t.css || '';
+      const texto = window.textoTema(t, r), tx = t.textos || {};
+      // Encabezado de Inicio
+      const banner = document.querySelector('#moduloInicio .welcome-banner');
+      if (banner) {
+          let deco = banner.querySelector('.tm-deco');
+          if (!deco) {
+              deco = document.createElement('div'); deco.className = 'tm-deco'; deco.dataset.tm = '1'; deco.setAttribute('aria-hidden', 'true');
+              const il = t.ilustracion || ''; const esSvg = /^\s*<svg/i.test(il);
+              deco.innerHTML = `<div class="tm-garl">${tmGuirnalda(t.guirnalda, 26, false)}</div><div class="tm-part"></div>${il ? `<div class="tm-ilus ${esSvg ? '' : 'emoji'}">${esSvg ? il : window.esc(il)}</div>` : ''}`;
+              banner.prepend(deco);
+              const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tm-toggle'; btn.dataset.tm = '1'; btn.onclick = window.toggleAnimTema; banner.appendChild(btn);
+          }
+          const part = deco.querySelector('.tm-part'); if (!anim) part.innerHTML = ''; else if (!part.children.length) part.innerHTML = tmParticulas(t.particulas, 28, 8, 8, 7, 6);
+          const btn = banner.querySelector('.tm-toggle'); if (btn) btn.textContent = anim ? '✨ Apagar animación' : '✨ Encender animación';
+          const pill = document.getElementById('lblHomeDate') && document.getElementById('lblHomeDate').parentElement;
+          if (pill && !document.getElementById('tmChip')) { const cd = document.createElement('span'); cd.id = 'tmChip'; cd.dataset.tm = '1'; cd.className = 'wb-eyebrow tm-chip'; cd.style.marginLeft = '8px'; pill.after(cd); }
+          const chip = document.getElementById('tmChip'); if (chip) chip.textContent = ((t.emoji || '') + ' ' + texto).trim();
+          const h2 = banner.querySelector('h2'); if (h2 && h2.lastChild && h2.lastChild.nodeType === 3 && tx.saludo) h2.lastChild.textContent = ' ' + tx.saludo;
+          const sub = banner.querySelector('p'); if (sub && tx.subtitulo) sub.textContent = tx.subtitulo;
       }
-      const snow = deco.querySelector('.xmas-snow');
-      if (window.nieveApagada()) snow.innerHTML = '';
-      else if (!snow.children.length) { let h = ''; for (let i = 0; i < 28; i++) h += `<span style="--x:${Math.round(Math.random() * 100)}%; --s:${8 + Math.round(Math.random() * 8)}px; --t:${7 + Math.random() * 6}s; --d:${-Math.random() * 12}s">❄</span>`; snow.innerHTML = h; }
-      btn.textContent = window.nieveApagada() ? '❄ Encender nieve' : '❄ Apagar nieve';
-      const eb = document.getElementById('lblHomeDate'); const pill = eb && eb.parentElement;
-      if (pill && !document.getElementById('xmasCountdown')) { const cd = document.createElement('span'); cd.id = 'xmasCountdown'; cd.className = 'wb-eyebrow xmas-cd'; cd.style.marginLeft = '8px'; pill.after(cd); }
-      const cdEl = document.getElementById('xmasCountdown'); if (cdEl) cdEl.textContent = window.textoTemporada();
+      // Guirnalda bajo la barra superior (todas las pantallas)
+      const hdr = document.querySelector('.main-wrapper > header');
+      if (hdr && !document.getElementById('tmHdr') && t.guirnalda && t.guirnalda.tipo && t.guirnalda.tipo !== 'ninguna') { const g = document.createElement('div'); g.id = 'tmHdr'; g.dataset.tm = '1'; g.className = 'tm-garl sm'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = tmGuirnalda(t.guirnalda, 40, true); hdr.appendChild(g); }
+      // Menú lateral: partículas suaves y tarjeta
+      const side = document.getElementById('appSidebar');
+      if (side) {
+          let sp = document.getElementById('tmSidePart'); if (!sp) { sp = document.createElement('div'); sp.id = 'tmSidePart'; sp.dataset.tm = '1'; sp.className = 'tm-side-part'; sp.setAttribute('aria-hidden', 'true'); side.prepend(sp); }
+          if (!anim) sp.innerHTML = ''; else if (!sp.children.length) sp.innerHTML = tmParticulas(t.particulas, 16, 7, 6, 14, 10);
+          let card = document.getElementById('tmCard');
+          if (!card) { card = document.createElement('div'); card.id = 'tmCard'; card.dataset.tm = '1'; card.className = 'tm-card'; card.innerHTML = `<span class="xs-ic"></span><div class="xs-t"><span class="tmc-t"></span><small class="tmc-s"></small></div><button type="button" onclick="window.toggleAnimTema(event)">✨</button>`; side.appendChild(card); }
+          card.querySelector('.xs-ic').textContent = t.emoji || '✨'; card.querySelector('.tmc-t').textContent = texto; card.querySelector('.tmc-s').textContent = tx.tarjeta || t.nombre || '';
+          const b = card.querySelector('button'); b.classList.toggle('off', !anim); b.title = anim ? 'Apagar animación' : 'Encender animación';
+      }
+      // Accesorio sobre el logo y el avatar
+      if (t.accesorio) ['#appSidebar .brand-logo', '.main-wrapper .user-avatar'].forEach(sel => { const el = document.querySelector(sel); if (el && !el.querySelector('.tm-acc')) { const a = document.createElement('span'); a.className = 'tm-acc'; a.dataset.tm = '1'; a.setAttribute('aria-hidden', 'true'); if (/^\s*<svg/i.test(t.accesorio)) a.innerHTML = t.accesorio; else a.textContent = t.accesorio; el.appendChild(a); } });
+      // Lluvia de bienvenida, una vez al día por tema
+      try { const k = 'distelsa_tema_lluvia_' + t.id, hoy = new Date().toDateString(); if (anim && !TEMA_PREVIEW && localStorage.getItem(k) !== hoy) { localStorage.setItem(k, hoy); window.lluviaTema(t); } } catch(e) {}
   };
-  window.nevadaInicial = function() {
+  window.lluviaTema = function(t) {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const c = document.createElement('div'); c.className = 'xmas-page-snow'; let h = '';
-      for (let i = 0; i < 45; i++) h += `<span style="--x:${Math.round(Math.random() * 100)}%; --s:${10 + Math.round(Math.random() * 12)}px; --t:${5 + Math.random() * 4}s; --d:${Math.random() * 2.5}s; --dx:${Math.round(Math.random() * 80 - 40)}px">❄</span>`;
+      const ch = (t.particulas && t.particulas.length) ? t.particulas : ['❄'];
+      const c = document.createElement('div'); c.className = 'tm-lluvia'; c.dataset.tm = '1'; let h = '';
+      for (let i = 0; i < 45; i++) h += `<span style="--x:${Math.round(Math.random() * 100)}%; --s:${10 + Math.round(Math.random() * 12)}px; --t:${(5 + Math.random() * 4).toFixed(1)}s; --d:${(Math.random() * 2.5).toFixed(1)}s; --dx:${Math.round(Math.random() * 80 - 40)}px">${window.esc(ch[i % ch.length])}</span>`;
       c.innerHTML = h; document.body.appendChild(c);
       setTimeout(() => { c.style.opacity = '0'; }, 8500); setTimeout(() => c.remove(), 10500);
+  };
+  // Carga: Firebase (1 documento, en vivo) y, si no existe, temas.json.
+  window.temasPredeterminados = async function() {
+      const r = await fetch('temas.json?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('No se pudo leer temas.json');
+      const j = await r.json(); return Array.isArray(j.temas) ? j.temas : [];
+  };
+  window.iniciarTemas = function() {
+      if (TEMAS_ESCUCHANDO) return window.aplicarTema(); TEMAS_ESCUCHANDO = true;
+      try { TEMA_PREVIEW = sessionStorage.getItem('st_tema_preview') || null; } catch(e) {}
+      onSnapshot(doc(db, "configuracion", "temas"), async (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().temas) && snap.data().temas.length) TEMAS_CFG = { ...snap.data(), _fuente: 'firebase' };
+          else { try { TEMAS_CFG = { activo: true, forzado: '', temas: await window.temasPredeterminados(), _fuente: 'predeterminado' }; } catch(e) { TEMAS_CFG = { activo: true, forzado: '', temas: [], _fuente: 'ninguno' }; } }
+          window.aplicarTema(); window.renderBarPreviewTema();
+          if (CURRENT_MODULE === 'ajs' && !document.getElementById('ajsViewTem').classList.contains('hidden') && !TEMAS_EDIT) window.renderAdminTemas();
+      }, (e) => console.warn('temas:', e));
+      // Cambia solo de tema a medianoche si la pestaña sigue abierta.
+      setInterval(() => window.aplicarTema(), 30 * 60000);
+  };
+
+  // ---------- Vista previa (solo para quien la activa) ----------
+  window.previsualizarTema = function(id) { TEMA_PREVIEW = id; try { sessionStorage.setItem('st_tema_preview', id); } catch(e) {} window.aplicarTema(true); window.renderBarPreviewTema(); window.switchModule('inicio'); };
+  window.quitarPreviewTema = function() { TEMA_PREVIEW = null; try { sessionStorage.removeItem('st_tema_preview'); } catch(e) {} window.aplicarTema(true); window.renderBarPreviewTema(); };
+  window.renderBarPreviewTema = function() {
+      let bar = document.getElementById('barTemaPreview');
+      if (!TEMA_PREVIEW) { if (bar) bar.remove(); return; }
+      const t = TEMAS_CFG && TEMAS_CFG.temas.find(x => x.id === TEMA_PREVIEW);
+      if (!bar) { bar = document.createElement('div'); bar.id = 'barTemaPreview'; document.body.appendChild(bar); }
+      bar.innerHTML = `<span>👁 Vista previa: <b>${window.esc(t ? (t.emoji || '') + ' ' + t.nombre : TEMA_PREVIEW)}</b> · solo tú la ves</span><button type="button" onclick="window.quitarPreviewTema()">Quitar</button><button type="button" onclick="window.switchModule('ajs'); window.showAjsView('tem')">Volver a Temas</button>`;
+  };
+
+  // ---------- Ajustes › Temas (solo administrador) ----------
+  const tmFmt = d => d.toLocaleDateString('es-GT', { day: 'numeric', month: 'short' });
+  window.renderAdminTemas = function() {
+      const box = document.getElementById('ajsViewTem'); if (!box) return;
+      if (!TEMAS_CFG) { box.innerHTML = '<div class="card" style="padding:20px;">Cargando temas…</div>'; return; }
+      if (!TEMAS_EDIT) TEMAS_EDIT = JSON.parse(JSON.stringify({ activo: TEMAS_CFG.activo !== false, forzado: TEMAS_CFG.forzado || '', temas: TEMAS_CFG.temas || [] }));
+      const E = TEMAS_EDIT, hoy = new Date();
+      const prev = TEMA_PREVIEW; TEMA_PREVIEW = null; const cfgBak = TEMAS_CFG; TEMAS_CFG = E; const actual = window.temaDeHoy(hoy); TEMAS_CFG = cfgBak; TEMA_PREVIEW = prev;
+      const fuente = TEMAS_CFG._fuente === 'firebase' ? 'Guardados en Firebase' : 'Usando los temas predeterminados (todavía no guardados en Firebase)';
+      const filas = E.temas.map((t, i) => {
+          const f = t.fechas || {}, pr = window.proximoRangoTema(t, hoy), esHoy = actual && actual.t.id === t.id;
+          const fechas = f.tipo === 'pascua'
+              ? `<span>Automático según Semana Santa${pr ? `: <b>${tmFmt(pr.desde)} – ${tmFmt(pr.hasta)} ${pr.hasta.getFullYear()}</b>` : ''}</span>`
+              : `Del <input value="${window.esc(f.desde || '')}" placeholder="MM-DD" onchange="window.setFechaTema(${i}, 'desde', this.value)"> al <input value="${window.esc(f.hasta || '')}" placeholder="MM-DD" onchange="window.setFechaTema(${i}, 'hasta', this.value)"> · día <input value="${window.esc(f.dia || '')}" placeholder="MM-DD" onchange="window.setFechaTema(${i}, 'dia', this.value)">${pr ? `<span style="width:100%;">Próximo: <b>${tmFmt(pr.desde)} – ${tmFmt(pr.hasta)} ${pr.hasta.getFullYear()}</b></span>` : ''}`;
+          return `<div class="tmA-row ${esHoy ? 'hoy' : ''} ${t.activo === false ? 'off' : ''}">
+              <div class="tmA-em" style="background:${window.esc((t.colores && t.colores.tarjeta) || '#eef')}; ">${window.esc(t.emoji || '✨')}</div>
+              <div class="tmA-n"><b>${window.esc(t.nombre || t.id)}${esHoy ? '<span class="tmA-tag">HOY</span>' : ''}</b><small>${window.esc((t.textos && t.textos.tarjeta) || '')}</small></div>
+              <div class="tmA-f">${fechas}</div>
+              <div class="tmA-act">
+                  <label class="sw-row" style="display:flex; gap:6px; align-items:center; font-size:12px; cursor:pointer;"><input type="checkbox" ${t.activo !== false ? 'checked' : ''} onchange="window.setActivoTema(${i}, this.checked)"> Activo</label>
+                  <button class="btn btn-o" onclick="window.previsualizarTemaEdit(${i})"><i class="fa-solid fa-eye"></i> Vista previa</button>
+                  <button class="btn btn-o" onclick="window.editarTemaJson(${i})" title="Editor avanzado"><i class="fa-solid fa-code"></i></button>
+              </div></div>`;
+      }).join('');
+      box.innerHTML = `<div class="card" style="padding:20px; margin-bottom:14px;">
+          <h3 style="margin:0 0 4px; color:var(--blue);"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--light-blue);"></i> Temas por temporada</h3>
+          <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">La intranet cambia de ambiente sola según la fecha. Los temas están guardados en Firebase, no en el HTML. <span style="color:var(--mid-gray);">${fuente}.</span></p>
+          <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+              <label style="display:flex; gap:8px; align-items:center; font-weight:600; cursor:pointer;"><input type="checkbox" ${E.activo ? 'checked' : ''} onchange="TEMAS_EDIT_SET('activo', this.checked)"> Temas automáticos encendidos</label>
+              <label style="display:flex; gap:8px; align-items:center; font-size:13px;">Mostrar: <select onchange="TEMAS_EDIT_SET('forzado', this.value)" style="padding:6px 8px; border-radius:8px; border:1px solid var(--border-soft); font:inherit;">
+                  <option value="" ${!E.forzado ? 'selected' : ''}>Automático según la fecha</option>
+                  <option value="ninguno" ${E.forzado === 'ninguno' ? 'selected' : ''}>Ningún tema</option>
+                  ${E.temas.map(t => `<option value="${window.esc(t.id)}" ${E.forzado === t.id ? 'selected' : ''}>Siempre: ${window.esc((t.emoji || '') + ' ' + t.nombre)}</option>`).join('')}
+              </select></label>
+          </div>
+          <div style="margin-top:12px; font-size:13px; padding:10px 12px; border-radius:10px; background:#f4f8fc;">Hoy se ve: <b>${actual ? window.esc((actual.t.emoji || '') + ' ' + actual.t.nombre) + ' — “' + window.esc(window.textoTema(actual.t, actual.r)) + '”' : 'sin tema'}</b></div>
+      </div>
+      <div>${filas || '<div class="card" style="padding:16px;">No hay temas.</div>'}</div>
+      <div id="tmJsonBox" class="card hidden" style="padding:16px; margin-top:10px;"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button class="btn btn-s" style="color:#fff;" id="btnGuardarTemas" onclick="window.guardarTemas()"><i class="fa-solid fa-floppy-disk"></i> Guardar cambios</button>
+          <button class="btn btn-o" onclick="window.descartarTemas()">Descartar cambios</button>
+          <button class="btn btn-o" onclick="window.restaurarTemas()"><i class="fa-solid fa-rotate-left"></i> Restaurar temas predeterminados</button>
+      </div>`;
+  };
+  window.TEMAS_EDIT_SET = (k, v) => { TEMAS_EDIT[k] = v; window.renderAdminTemas(); };
+  window.setActivoTema = (i, v) => { TEMAS_EDIT.temas[i].activo = v; window.renderAdminTemas(); };
+  window.setFechaTema = (i, k, v) => {
+      v = (v || '').trim(); if (v && !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) { alert('Usa el formato MM-DD, por ejemplo 05-10 para el 10 de mayo.'); return window.renderAdminTemas(); }
+      TEMAS_EDIT.temas[i].fechas = { ...(TEMAS_EDIT.temas[i].fechas || { tipo: 'fija' }), [k]: v }; window.renderAdminTemas();
+  };
+  window.previsualizarTemaEdit = (i) => { const t = TEMAS_EDIT.temas[i]; if (!t) return; const bak = TEMAS_CFG; TEMAS_CFG = { ...bak, temas: bak.temas.filter(x => x.id !== t.id).concat([t]) }; window.previsualizarTema(t.id); };
+  window.editarTemaJson = function(i) {
+      const box = document.getElementById('tmJsonBox'); const t = TEMAS_EDIT.temas[i];
+      box.classList.remove('hidden');
+      box.innerHTML = `<b style="color:var(--blue);">Editor avanzado: ${window.esc(t.nombre)}</b><p style="font-size:12px; color:var(--muted); margin:4px 0 8px;">Aquí se cambian textos, colores, partículas, dibujos (SVG) y CSS extra. Los textos aceptan {n} (días que faltan), {dias} y {anio}.</p>
+          <textarea id="tmJsonTxt" style="width:100%; min-height:320px; font-family:Consolas, monospace; font-size:12px; padding:10px; border:1px solid var(--border-soft); border-radius:8px; box-sizing:border-box;">${window.esc(JSON.stringify(t, null, 2))}</textarea>
+          <div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-s" style="color:#fff;" onclick="window.aplicarTemaJson(${i})">Aplicar</button><button class="btn btn-o" onclick="document.getElementById('tmJsonBox').classList.add('hidden')">Cerrar</button></div>`;
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  window.aplicarTemaJson = function(i) {
+      let t; try { t = JSON.parse(document.getElementById('tmJsonTxt').value); } catch(e) { return alert('El texto no es JSON válido: ' + e.message); }
+      if (!t.id || !t.nombre || !t.fechas) return alert('El tema necesita al menos id, nombre y fechas.');
+      TEMAS_EDIT.temas[i] = t; window.renderAdminTemas(); window.showToastSuccess('Tema actualizado. Recuerda presionar “Guardar cambios”.');
+  };
+  window.descartarTemas = function() { TEMAS_EDIT = null; window.renderAdminTemas(); };
+  window.restaurarTemas = async function() {
+      if (!confirm('¿Reemplazar la lista de temas por los predeterminados? Se perderán los cambios hechos a los temas (se conserva si están encendidos).')) return;
+      try { TEMAS_EDIT.temas = await window.temasPredeterminados(); window.renderAdminTemas(); window.showToastSuccess('Temas predeterminados cargados. Presiona “Guardar cambios” para publicarlos.'); }
+      catch(e) { alert('No se pudieron cargar los temas predeterminados: ' + e.message); }
+  };
+  window.guardarTemas = async function() {
+      if (SESION.r !== 'admin') return alert('Solo el administrador puede cambiar los temas.');
+      const btn = document.getElementById('btnGuardarTemas'); btn.disabled = true; btn.innerHTML = 'Guardando…';
+      try {
+          await setDoc(doc(db, "configuracion", "temas"), { activo: !!TEMAS_EDIT.activo, forzado: TEMAS_EDIT.forzado || '', temas: TEMAS_EDIT.temas, actualizado: Date.now(), por: SESION.u || '' });
+          TEMAS_EDIT = null; window.logAct('Ajustes', 'Actualizó los temas por temporada');
+          window.showToastSuccess('Temas guardados. Todos los verán en su próxima carga o en unos segundos.');
+      } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e) : ('No se pudo guardar: ' + e.message)); }
+      finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar cambios'; window.renderAdminTemas(); }
   };
 
   // ================= BÚSQUEDA GLOBAL =================
@@ -2234,6 +2437,7 @@
       if(document.getElementById('menuAjsProc')) document.getElementById('menuAjsProc').classList.toggle('hidden', !window.hasPerm('ajs_proc'));
       if(document.getElementById('menuAjsAvi')) document.getElementById('menuAjsAvi').classList.toggle('hidden', !window.hasPerm('ajs_avi'));
       if(document.getElementById('menuAjsCol')) document.getElementById('menuAjsCol').classList.toggle('hidden', !window.hasPerm('ajs_col'));
+      if(document.getElementById('menuAjsTem')) document.getElementById('menuAjsTem').classList.toggle('hidden', SESION.r !== 'admin');
 
       if(document.getElementById('btnAdd')) document.getElementById('btnAdd').classList.toggle('hidden', !window.hasPerm('cob_edit'));
       if(document.getElementById('btnExp')) document.getElementById('btnExp').classList.toggle('hidden', !window.hasPerm('cob_exp'));
@@ -2344,10 +2548,11 @@
   window.showAjsView = function(view) {
       document.querySelectorAll('.ajs-menu-btn').forEach(b => b.classList.remove('active'));
       const btn = document.getElementById('menuAjs' + view.charAt(0).toUpperCase() + view.slice(1)); if(btn) btn.classList.add('active');
-      ['amb', 'mon', 'est', 'usr', 'rol', 'mod', 'proc', 'avi', 'col'].forEach(v => document.getElementById('ajsView' + v.charAt(0).toUpperCase() + v.slice(1)).classList.add('hidden'));
+      ['amb', 'mon', 'est', 'usr', 'rol', 'mod', 'proc', 'avi', 'col', 'tem'].forEach(v => document.getElementById('ajsView' + v.charAt(0).toUpperCase() + v.slice(1)).classList.add('hidden'));
       const targetView = document.getElementById('ajsView' + view.charAt(0).toUpperCase() + view.slice(1)); if(targetView) targetView.classList.remove('hidden');
       if (['usr', 'mon', 'est'].includes(view)) window.asegurarUsuarios();
       if (view === 'mon') window.listenToLogs();
+      if (view === 'tem') window.renderAdminTemas();
       if(view === 'amb') { window.renderAmbCompartidosSelects(EDITING_AMB_ID || null); window.renderAdminAmbientesList(); } if(view === 'mon') window.renderAdminMonitor(); if(view === 'usr') { window.renderUserAmbienteSelect(); window.renderUserList(); } if(view === 'rol') { window.renderRoleAmbienteSelect(); window.renderRolesList(); } if(view === 'mod') { window.renderModAmbienteSelect(); window.renderIconPicker(); window.renderSysModsList(); window.renderListaModulos(); } if(view === 'proc') { window.renderAdminProcTargetSelect(); window.renderAdminProcList(); if (!EDITING_PROC_ID) { window.renderAdminProcAmbList(); window.renderAdminProcDestinos(); } } if(view === 'avi') window.renderAdminAvisos(); if(view === 'col') window.renderColorView(); if(view === 'est') window.renderEstadisticas();
   };
 
@@ -2455,7 +2660,7 @@
     document.getElementById('lblGreeting').innerText = hora < 12 ? 'Buenos días' : (hora < 19 ? 'Buenas tardes' : 'Buenas noches');
     let fechaHoy = new Date().toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' }); fechaHoy = fechaHoy.charAt(0).toUpperCase() + fechaHoy.slice(1);
     document.getElementById('lblHomeDate').innerText = fechaHoy; document.getElementById('hdrDate').innerText = fechaHoy; 
-    window.aplicarNavidad(); if (window.esTemporadaNavidad()) { const ola = document.querySelector('#moduloInicio .welcome-banner h2'); if (ola && ola.lastChild && ola.lastChild.nodeType === 3) ola.lastChild.textContent = ' 🎄'; const sub = document.querySelector('#moduloInicio .welcome-banner p'); if (sub) sub.textContent = '¡Felices fiestas! Aquí tienes lo que necesitas saber hoy.'; }
+    window.iniciarTemas();
     document.getElementById('lblRol').innerText = SESION.r;
     document.getElementById('onlineMonitor').classList.remove('hidden');
     AMBIENTE_ACTUAL = SESION.a || null;
