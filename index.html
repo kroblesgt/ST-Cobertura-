@@ -616,6 +616,40 @@
   #barVersion button { background: var(--light-blue); color: #fff; border: none; border-radius: 9px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
   #barVersion button:hover { background: #0aa9ee; }
   @keyframes barVerIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  /* ---- Muro de reconocimientos ---- */
+  #homeMuro { margin-bottom: 20px; }
+  .muro-topw { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: -4px 0 12px; }
+  .muro-topl { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+  .muro-chip { background: #fff8e6; border: 1px solid #fde7b0; color: #8a5a00; border-radius: 20px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; }
+  .muro-chip b { margin-left: 4px; background: #f59e0b; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 11px; }
+  .muro-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 270px); gap: 12px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .muro-card { scroll-snap-align: start; position: relative; background: #fff; border: 1px solid var(--border-soft); border-top: 4px solid var(--mc); border-radius: 14px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 150px; box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s; }
+  .muro-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md, 0 8px 20px rgba(0,0,0,.08)); }
+  .muro-card.cal { background: linear-gradient(160deg, #fffdf5 0%, #fff 60%); }
+  .muro-top { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  .muro-av { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--mc); color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 5px color-mix(in srgb, var(--mc) 35%, transparent); }
+  .muro-av span { position: absolute; right: -6px; bottom: -6px; font-size: 17px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .muro-nom { font-weight: 800; color: var(--blue); font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .muro-tit { font-size: 12px; font-weight: 700; color: var(--mc); filter: brightness(.85); }
+  .muro-det { font-size: 12.5px; color: #475569; line-height: 1.4; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .muro-pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); border-top: 1px dashed #e8edf3; padding-top: 8px; margin-top: auto; }
+  .muro-pie > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .muro-ap { border: 1px solid #e5e9f0; background: #fff; border-radius: 20px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+  .muro-ap:hover:not(:disabled) { background: #fff8e6; border-color: #fcd34d; }
+  .muro-ap.on { background: #fff3cd; border-color: #fcd34d; cursor: default; }
+  .muro-ap.pop { animation: muroPop .45s ease; }
+  @keyframes muroPop { 40% { transform: scale(1.25); } }
+  .muro-ap b { font-size: 12px; color: #8a5a00; }
+  .muro-del { position: absolute; top: 6px; right: 8px; border: none; background: none; color: #b0b8c4; font-size: 18px; cursor: pointer; line-height: 1; }
+  .muro-del:hover { color: #e63946; }
+  .rec-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .rec-cat { display: flex; align-items: center; gap: 8px; border: 1.5px solid #e5e9f0; background: #fff; border-radius: 10px; padding: 9px 10px; font: inherit; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer; text-align: left; }
+  .rec-cat span { font-size: 18px; }
+  .rec-cat.sel { border-color: var(--mc); background: color-mix(in srgb, var(--mc) 10%, #fff); color: #0f172a; box-shadow: 0 0 0 3px color-mix(in srgb, var(--mc) 18%, transparent); }
+  .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 10050; overflow: hidden; }
+  .confeti i { position: absolute; top: -14px; left: var(--x); width: 8px; height: 13px; background: var(--c); border-radius: 2px; animation: confeti var(--t) ease-in forwards; animation-delay: var(--d); }
+  @keyframes confeti { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
+  @media (max-width: 600px) { .muro-row { grid-auto-columns: 82%; } }
   /* ---- Inicio limpio: una sola lista "Para ti" + columna lateral ---- */
   .home-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
   .home-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -887,6 +921,7 @@
                     <button class="wb-btn primary" onclick="window.switchModule('proc')"><i class="fa-solid fa-book-open"></i> Procedimientos</button>
                 </div>
             </div>
+            <div id="homeMuro" class="home-section hidden"></div>
             <div class="home-grid">
                 <div id="homeParaTi" class="home-section"></div>
                 <div class="home-side">
@@ -1172,6 +1207,15 @@
                                         <label class="perm-item"><input type="checkbox" id="p_notif_avisos" checked> Avisos publicados</label>
                                         <label class="perm-item"><input type="checkbox" id="p_notif_proc" checked> Procedimientos nuevos</label>
                                         <label class="perm-item"><input type="checkbox" id="p_notif_mod" checked> Módulos personalizados</label>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <details style="margin-top:10px; border:1px solid var(--border-soft); border-radius:8px; overflow:hidden;">
+                                <summary style="cursor:pointer; padding:12px 15px; background:#eef3f8; font-weight:bold; color:var(--blue); font-size:13px;">🏆 Muro de reconocimientos</summary>
+                                <div style="padding:15px;">
+                                    <div class="perm-grid">
+                                        <label class="perm-item"><input type="checkbox" id="p_rec_dar"> Puede dar reconocimientos (normalmente líderes y supervisores)</label>
                                     </div>
                                 </div>
                             </details>
@@ -1484,6 +1528,23 @@
     <div class="avm-top" id="avmTop"><div class="avm-ic" id="avmIc"><i class="fa-solid fa-bullhorn"></i></div><div style="min-width:0;"><div class="avm-lbl" id="avmLbl">Aviso</div><h3 id="avmTit"></h3><div class="avm-date" id="avmDate"></div></div></div>
     <div class="avm-body"><p id="avmCont"></p><img id="avmImg" class="hidden" alt="Imagen del aviso" title="Ver imagen en grande"><div id="avmReq" class="avm-req hidden"><i class="fa-solid fa-clipboard-check"></i> Este aviso requiere que confirmes que lo leíste.</div></div>
     <div class="avm-foot" id="avmFoot"></div>
+  </div>
+</div>
+<div id="modalReconocer" class="modal-backdrop hidden" style="z-index: 9998;">
+  <div class="modal" style="max-width:560px; width:94vw; text-align:left;">
+    <h3 style="margin:0 0 4px; color:var(--blue);">👏 Reconocer a alguien</h3>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:13px;">Aparecerá en el Muro de reconocimientos del Inicio para todo el equipo.</p>
+    <label style="font-size:12px; font-weight:700; color:var(--blue);">¿A quién?</label>
+    <input id="recNombre" list="recNombresList" maxlength="100" placeholder="Nombre del asesor" style="width:100%; box-sizing:border-box; margin:4px 0 12px; padding:10px 12px; border:1px solid var(--border-soft); border-radius:10px; font:inherit;">
+    <datalist id="recNombresList"></datalist>
+    <label style="font-size:12px; font-weight:700; color:var(--blue);">¿Por qué?</label>
+    <div id="recCats" class="rec-cats" style="margin:6px 0 12px;"></div>
+    <label style="font-size:12px; font-weight:700; color:var(--blue);">Mensaje <span style="font-weight:500; color:var(--muted);">(opcional)</span></label>
+    <textarea id="recMensaje" maxlength="160" rows="2" placeholder="Ej. Gracias por sacar la cola de llamadas en la hora pico 💪" style="width:100%; box-sizing:border-box; margin:4px 0 14px; padding:10px 12px; border:1px solid var(--border-soft); border-radius:10px; font:inherit; resize:vertical;"></textarea>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="btn btn-o" onclick="window.cerrarDarReconocimiento()">Cancelar</button>
+      <button class="btn btn-s" style="color:#fff;" id="btnGuardarRec" onclick="window.guardarReconocimiento()">Publicar reconocimiento</button>
+    </div>
   </div>
 </div>
 <div id="modalQuiz" class="modal-backdrop hidden" style="z-index: 10001;">
@@ -1978,6 +2039,143 @@
           try { if (v.proc) window.goToProc(v.proc); else window.switchModule(v.mod); } catch(e) {}
       };
       setTimeout(ir, 300);
+  };
+
+  // ================= MURO DE RECONOCIMIENTOS (Inicio) =================
+  // Dos fuentes: (1) la app de Control de Calidad publica sola las notas sobresalientes de las últimas semanas
+  // (colección "reconocimientos", documentos "cal_…") y (2) líderes con permiso "Dar reconocimientos" entregan kudos.
+  // Se leen solo los 24 más recientes de los últimos 21 días (pocas lecturas). Cada persona aplaude una vez.
+  const MURO_CATS = [
+      { id: 'agil', emoji: '⚡', titulo: 'Llamada más ágil', color: '#f59e0b' },
+      { id: 'aldia', emoji: '🔄', titulo: 'Siempre al día', color: '#0ea5e9' },
+      { id: 'heroe', emoji: '🦸', titulo: 'Héroe de la temporada', color: '#8b5cf6' },
+      { id: 'equipo', emoji: '🤝', titulo: 'Apoyo al equipo', color: '#10b981' },
+      { id: 'servicio', emoji: '💬', titulo: 'Servicio excepcional', color: '#ec4899' },
+      { id: 'meta', emoji: '🎯', titulo: 'Meta cumplida', color: '#ef4444' },
+      { id: 'especial', emoji: '🌟', titulo: 'Reconocimiento especial', color: '#0f766e' }
+  ];
+  let MURO = [], MURO_ESCUCHANDO = false, MURO_CFG = { activo: true, umbral: 95 };
+  const muroCat = id => MURO_CATS.find(c => c.id === id) || MURO_CATS[MURO_CATS.length - 1];
+  const muroIniciales = n => String(n || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+  const muroInicioSemana = () => { const d = new Date(); const dia = (d.getDay() + 6) % 7; return new Date(d.getFullYear(), d.getMonth(), d.getDate() - dia).getTime(); };
+  window.puedeDarReconocimiento = () => SESION.r === 'admin' || window.hasPerm('rec_dar');
+  window.iniciarMuro = function() {
+      if (MURO_ESCUCHANDO) return window.renderMuro(); MURO_ESCUCHANDO = true;
+      const q = query(collection(db, "reconocimientos"), where("fecha", ">=", Date.now() - 21 * 86400000), orderBy("fecha", "desc"), limit(24));
+      onSnapshot(q, (snap) => {
+          MURO = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          window.renderMuro(); window.revisarMiReconocimiento();
+      }, (e) => { console.warn('reconocimientos:', e); MURO = []; window.renderMuro(); });
+      onSnapshot(doc(db, "configuracion", "reconocimientos"), (s) => { if (s.exists()) MURO_CFG = { activo: true, umbral: 95, ...s.data() }; }, () => {});
+  };
+  window.renderMuro = function() {
+      const box = document.getElementById('homeMuro'); if (!box || !SESION.id) return;
+      const puede = window.puedeDarReconocimiento();
+      if (!MURO.length && !puede) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      // Top de la semana (lunes a hoy)
+      const ini = muroInicioSemana(), cuenta = {};
+      MURO.filter(r => (r.fecha || 0) >= ini).forEach(r => { const k = (r.nombre || '').trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1 + ((r.aplausos || []).length >= 5 ? 1 : 0); });
+      const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const medallas = ['🥇', '🥈', '🥉'];
+      const yo = SESION.id;
+      const tarjetas = MURO.map(r => {
+          const esCal = r.tipo === 'calidad', cat = esCal ? null : muroCat(r.categoria);
+          const color = esCal ? (r.nota >= 100 ? '#d4a017' : '#f59e0b') : cat.color;
+          const emoji = esCal ? (r.emoji || '⭐') : cat.emoji;
+          const titulo = esCal ? (r.titulo || 'Calidad sobresaliente') : cat.titulo;
+          const aplausos = (r.aplausos || []).length, aplaudi = (r.aplausos || []).includes(yo);
+          const puedeBorrar = SESION.r === 'admin' || (!esCal && r.porId && r.porId === SESION.id);
+          const detalle = esCal ? `Nota de calidad <b>${window.esc(r.nota)}</b>/100 · ${window.esc(r.semana || '')}${r.area ? ' · ' + window.esc(r.area) : ''}` : (r.mensaje ? '“' + window.esc(r.mensaje) + '”' : '');
+          return `<div class="muro-card ${esCal ? 'cal' : ''}" style="--mc:${color};">
+              ${puedeBorrar ? `<button class="muro-del" title="Quitar del muro" onclick="window.borrarReconocimiento('${r.id}')">×</button>` : ''}
+              <div class="muro-top"><div class="muro-av">${window.esc(muroIniciales(r.nombre))}<span>${window.esc(emoji)}</span></div>
+                  <div style="min-width:0;"><div class="muro-nom">${window.esc(r.nombre || '')}</div><div class="muro-tit">${window.esc(titulo)}</div></div></div>
+              ${detalle ? `<div class="muro-det">${detalle}</div>` : ''}
+              <div class="muro-pie"><span>${esCal ? '📊 Control de Calidad' : '✍️ ' + window.esc(r.por || '')} · ${window.timeAgo(r.fecha)}</span>
+                  <button class="muro-ap ${aplaudi ? 'on' : ''}" ${aplaudi ? 'disabled' : ''} onclick="window.aplaudirReconocimiento('${r.id}', this)" title="${aplaudi ? 'Ya aplaudiste' : 'Aplaudir'}">👏 <b>${aplausos || ''}</b></button></div>
+          </div>`;
+      }).join('');
+      const prevRow = document.getElementById('muroRow'), scrollPrev = prevRow ? prevRow.scrollLeft : 0;
+      box.innerHTML = `<div class="section-head"><h3><span class="sh-icon" style="background:rgba(245,158,11,0.14); color:#f59e0b;">🏆</span> Muro de reconocimientos</h3>
+              <div style="display:flex; gap:8px; align-items:center;">
+                  ${SESION.r === 'admin' ? `<button class="link-btn" onclick="window.configMuro()" title="Configurar"><i class="fa-solid fa-gear"></i></button>` : ''}
+                  ${puede ? `<button class="btn btn-s" style="color:#fff; padding:7px 12px; font-size:12.5px;" onclick="window.abrirDarReconocimiento()">👏 Reconocer a alguien</button>` : ''}
+              </div></div>
+          ${top.length ? `<div class="muro-topw"><span class="muro-topl">Top de la semana</span>${top.map((t, i) => `<span class="muro-chip">${medallas[i]} ${window.esc(t[0])} <b>${t[1]}</b></span>`).join('')}</div>` : ''}
+          ${MURO.length ? `<div class="muro-row" id="muroRow">${tarjetas}</div>` : `<div class="pt-empty" style="background:#fffaf0; border-color:#fde7b0;"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i><div><b>Todavía no hay reconocimientos</b><span>Sé el primero en reconocer el esfuerzo de alguien del equipo.</span></div></div>`}`;
+      const row = document.getElementById('muroRow'); if (row && scrollPrev) row.scrollLeft = scrollPrev;
+  };
+  window.aplaudirReconocimiento = async function(id, btn) {
+      if (!SESION.id) return; if (btn) { btn.disabled = true; btn.classList.add('on', 'pop'); }
+      try { await updateDoc(doc(db, "reconocimientos", id), { aplausos: arrayUnion(SESION.id) }); }
+      catch(e) { if (btn) { btn.disabled = false; btn.classList.remove('on'); } window.showToast(window.errorGuardado ? window.errorGuardado(e, 'reconocimientos') : 'No se pudo aplaudir.'); }
+  };
+  window.borrarReconocimiento = async function(id) {
+      if (!confirm('¿Quitar este reconocimiento del muro?')) return;
+      try { await deleteDoc(doc(db, "reconocimientos", id)); } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e, 'reconocimientos') : e.message); }
+  };
+  // ---------- Dar reconocimiento ----------
+  let MURO_CAT_SEL = 'agil';
+  window.abrirDarReconocimiento = async function() {
+      if (!window.puedeDarReconocimiento()) return;
+      MURO_CAT_SEL = 'agil';
+      document.getElementById('recNombre').value = ''; document.getElementById('recMensaje').value = '';
+      document.getElementById('recCats').innerHTML = MURO_CATS.map(c => `<button type="button" class="rec-cat ${c.id === MURO_CAT_SEL ? 'sel' : ''}" style="--mc:${c.color};" data-cat="${c.id}" onclick="window.elegirCatRec('${c.id}')"><span>${c.emoji}</span>${window.esc(c.titulo)}</button>`).join('');
+      document.getElementById('modalReconocer').classList.remove('hidden');
+      setTimeout(() => document.getElementById('recNombre').focus(), 50);
+      // Sugerencias de nombres: usuarios (si se pueden cargar) + nombres que ya están en el muro
+      try { await window.asegurarUsuarios(); } catch(e) {}
+      const nombres = new Set(MURO.map(r => r.nombre).filter(Boolean));
+      (DB_USERS || []).filter(u => u.r && !['pendiente', 'admin'].includes(u.r)).forEach(u => nombres.add(u.u));
+      document.getElementById('recNombresList').innerHTML = [...nombres].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${window.esc(n)}"></option>`).join('');
+  };
+  window.elegirCatRec = function(id) { MURO_CAT_SEL = id; document.querySelectorAll('#recCats .rec-cat').forEach(b => b.classList.toggle('sel', b.dataset.cat === id)); };
+  window.cerrarDarReconocimiento = () => document.getElementById('modalReconocer').classList.add('hidden');
+  window.guardarReconocimiento = async function() {
+      const nombre = document.getElementById('recNombre').value.trim().replace(/\s+/g, ' '), mensaje = document.getElementById('recMensaje').value.trim();
+      if (!nombre) return alert('Escribe el nombre de la persona a reconocer.');
+      if (nombre.length > 100 || mensaje.length > 160) return alert('El nombre o el mensaje es demasiado largo.');
+      const btn = document.getElementById('btnGuardarRec'); btn.disabled = true; btn.innerText = 'Publicando…';
+      try {
+          await addDoc(collection(db, "reconocimientos"), { tipo: 'kudos', nombre, categoria: MURO_CAT_SEL, mensaje, por: SESION.u || '', porId: SESION.id, fecha: Date.now(), aplausos: [] });
+          window.cerrarDarReconocimiento(); window.lanzarConfeti(); window.showToastSuccess('¡Reconocimiento publicado en el muro!');
+          window.logAct('Inicio', 'Reconocimiento', `${muroCat(MURO_CAT_SEL).titulo} → ${nombre}`);
+      } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e, 'reconocimientos') : e.message); }
+      finally { btn.disabled = false; btn.innerText = 'Publicar reconocimiento'; }
+  };
+  // ---------- Configuración (administrador) ----------
+  window.configMuro = async function() {
+      const v = prompt(`Nota mínima de Control de Calidad para aparecer sola en el muro (0 = no publicar notas de calidad).\nActual: ${MURO_CFG.activo === false ? 'apagado' : MURO_CFG.umbral}`, MURO_CFG.activo === false ? '0' : String(MURO_CFG.umbral || 95));
+      if (v === null) return; const n = Number(String(v).trim());
+      if (isNaN(n) || n < 0 || n > 100) return alert('Escribe un número entre 0 y 100.');
+      try { await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95) }, { merge: true }); window.showToastSuccess(n > 0 ? `Listo: las notas de ${Math.round(n)} o más se publicarán solas.` : 'Publicación automática de Calidad apagada.'); }
+      catch(e) { alert(window.errorGuardado ? window.errorGuardado(e) : e.message); }
+  };
+  // ---------- "¡Te reconocieron!" ----------
+  const muroTokens = s => window.normStr(String(s || '').replace(/[._\-@]/g, ' ')).split(' ').filter(t => t.length > 1);
+  window.esMiReconocimiento = function(r) {
+      const mios = muroTokens((SESION.u || '').split('@')[0]); if (!mios.length) return false;
+      const suyos = new Set(muroTokens(r.nombre));
+      return mios.every(t => suyos.has(t)) || window.normStr(r.nombre) === window.normStr(SESION.u);
+  };
+  window.revisarMiReconocimiento = function() {
+      if (!SESION.id || SESION.r === 'admin') return;
+      let vistos = []; try { vistos = JSON.parse(localStorage.getItem('distelsa_rec_vistos_' + SESION.id) || '[]'); } catch(e) {}
+      const nuevo = MURO.find(r => !vistos.includes(r.id) && (Date.now() - (r.fecha || 0)) < 7 * 86400000 && window.esMiReconocimiento(r));
+      if (!nuevo) return;
+      vistos.push(nuevo.id); try { localStorage.setItem('distelsa_rec_vistos_' + SESION.id, JSON.stringify(vistos.slice(-60))); } catch(e) {}
+      const esCal = nuevo.tipo === 'calidad', cat = esCal ? null : muroCat(nuevo.categoria);
+      setTimeout(() => {
+          window.lanzarConfeti();
+          window.showToastSuccess(`🎉 ¡Te reconocieron! ${esCal ? (nuevo.titulo || 'Calidad sobresaliente') + ' (' + nuevo.nota + '/100)' : cat.emoji + ' ' + cat.titulo + (nuevo.por ? ' · de ' + nuevo.por : '')}`);
+      }, 1500);
+  };
+  window.lanzarConfeti = function() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const c = document.createElement('div'); c.className = 'confeti'; const cols = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#facc15'];
+      let h = ''; for (let i = 0; i < 70; i++) h += `<i style="--x:${Math.round(Math.random() * 100)}vw; --c:${cols[i % cols.length]}; --t:${(2.2 + Math.random() * 1.8).toFixed(2)}s; --d:${(Math.random() * .6).toFixed(2)}s; --r:${Math.round(Math.random() * 720 - 360)}deg; --dx:${Math.round(Math.random() * 160 - 80)}px"></i>`;
+      c.innerHTML = h; document.body.appendChild(c); setTimeout(() => c.remove(), 4800);
   };
 
   // ================= TEMAS POR TEMPORADA =================
@@ -2660,7 +2858,7 @@
     document.getElementById('lblGreeting').innerText = hora < 12 ? 'Buenos días' : (hora < 19 ? 'Buenas tardes' : 'Buenas noches');
     let fechaHoy = new Date().toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' }); fechaHoy = fechaHoy.charAt(0).toUpperCase() + fechaHoy.slice(1);
     document.getElementById('lblHomeDate').innerText = fechaHoy; document.getElementById('hdrDate').innerText = fechaHoy; 
-    window.iniciarTemas();
+    window.iniciarTemas(); window.iniciarMuro();
     document.getElementById('lblRol').innerText = SESION.r;
     document.getElementById('onlineMonitor').classList.remove('hidden');
     AMBIENTE_ACTUAL = SESION.a || null;
@@ -4337,6 +4535,7 @@
 
   // ---------------- INICIO: PENDIENTES Y FAVORITOS ----------------
   window.renderHomeExtras = function() {
+      if (window.renderMuro) window.renderMuro();
       const fBox = document.getElementById('homeFavoritos'); if (!fBox || !SESION.id) return;
       window.renderHomeNovedades();
       const now = new Date();
