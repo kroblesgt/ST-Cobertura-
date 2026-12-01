@@ -642,6 +642,11 @@
   .muro-ap b { font-size: 12px; color: #8a5a00; }
   .muro-del { position: absolute; top: 6px; right: 8px; border: none; background: none; color: #b0b8c4; font-size: 18px; cursor: pointer; line-height: 1; }
   .muro-del:hover { color: #e63946; }
+  .muro-sems { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .muro-sems span { display: inline-flex; flex-direction: column; align-items: center; background: #fff8e6; border: 1px solid #fde7b0; border-radius: 8px; padding: 3px 8px; line-height: 1.15; }
+  .muro-sems small { font-size: 10px; color: #8a5a00; font-weight: 700; } .muro-sems b { font-size: 14px; color: #0f172a; }
+  .mc-sem { border: 1.5px solid #e5e9f0; background: #fff; border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: #334155; }
+  .mc-sem.sel { background: var(--light-blue); border-color: var(--light-blue); color: #fff; }
   .muro-ul-head, .muro-ul-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px 120px; gap: 8px; align-items: center; }
   .muro-ul-head { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 0 12px 6px; }
   .muro-ul-head span:not(:first-child), .muro-ul-row input { justify-self: center; }
@@ -2056,7 +2061,7 @@
   // ================= MURO DE RECONOCIMIENTOS (Inicio) =================
   // Dos fuentes: (1) la app de Control de Calidad publica sola las notas sobresalientes de las últimas semanas
   // (colección "reconocimientos", documentos "cal_…") y (2) líderes con permiso "Dar reconocimientos" entregan kudos.
-  // Se leen solo los 24 más recientes de los últimos 21 días (pocas lecturas). Cada persona aplaude una vez.
+  // Se leen solo los 80 más recientes de los últimos 21 días (pocas lecturas). Cada persona aplaude una vez.
   const MURO_CATS = [
       { id: 'agil', emoji: '⚡', titulo: 'Llamada más ágil', color: '#f59e0b' },
       { id: 'aldia', emoji: '🔄', titulo: 'Siempre al día', color: '#0ea5e9' },
@@ -2083,11 +2088,21 @@
   };
   window.escucharMuro = function() {
       if (MURO_ESCUCHANDO) return; MURO_ESCUCHANDO = true;
-      const q = query(collection(db, "reconocimientos"), where("fecha", ">=", Date.now() - 21 * 86400000), orderBy("fecha", "desc"), limit(24));
+      const q = query(collection(db, "reconocimientos"), where("fecha", ">=", Date.now() - 21 * 86400000), orderBy("fecha", "desc"), limit(80));
       onSnapshot(q, (snap) => {
           MURO = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           window.renderMuro(); window.revisarMiReconocimiento();
       }, (e) => { console.warn('reconocimientos:', e); MURO = []; window.renderMuro(); });
+  };
+  const muroSemN = r => Number(String(r.semana || '').replace(/\D/g, '')) || 0;
+  const muroSemOrden = r => (Number(r.anio) || 0) * 100 + muroSemN(r);
+  const muroSemKey = r => (Number(r.anio) || 0) + '-' + 'S' + String(muroSemN(r)).padStart(2, '0');
+  window.muroSemanasDisponibles = (cal) => [...new Set((cal || MURO.filter(r => r.tipo === 'calidad')).map(muroSemKey))].sort().reverse();
+  window.muroSemanasVisibles = function(cal) {
+      const disp = window.muroSemanasDisponibles(cal), modo = MURO_CFG.semanasModo || 'ultima';
+      if (modo === 'elegir') return new Set((MURO_CFG.semanasElegidas || []).filter(k => disp.includes(k)));
+      const n = modo === 'ultimas2' ? 2 : modo === 'ultimas4' ? 4 : modo === 'todas' ? 99 : 1;
+      return new Set(disp.slice(0, n));
   };
   window.renderMuro = function() {
       const box = document.getElementById('homeMuro'); if (!box || !SESION.id) return;
@@ -2096,26 +2111,42 @@
       const puede = window.puedeDarReconocimiento();
       if (!MURO.length && !puede) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      // Top de la semana (lunes a hoy)
+      // Qué semanas de Calidad se muestran (Ajustes › Muro): la última (por defecto), las últimas 2/4 o semanas elegidas.
+      const cal = MURO.filter(r => r.tipo === 'calidad'), kud = MURO.filter(r => r.tipo !== 'calidad');
+      const visibles = window.muroSemanasVisibles(cal);
+      const calVis = cal.filter(r => visibles.has(muroSemKey(r)));
+      // Una sola tarjeta por persona (si salió en varias semanas, se muestra como racha).
+      const grupos = {};
+      calVis.forEach(r => { const k = window.normStr(r.nombre || ''); (grupos[k] = grupos[k] || []).push(r); });
+      const items = Object.values(grupos).map(g => { g.sort((a, b) => muroSemOrden(b) - muroSemOrden(a)); return { tipo: 'calidad', grupo: g, r: g[0], fecha: Math.max(...g.map(x => x.fecha || 0)), orden: muroSemOrden(g[0]) }; })
+          .sort((a, b) => b.orden - a.orden || (b.grupo.length - a.grupo.length) || Math.max(...b.grupo.map(x => x.nota || 0)) - Math.max(...a.grupo.map(x => x.nota || 0)))
+          .concat(kud.map(r => ({ tipo: 'kudos', r, fecha: r.fecha || 0 })));
+      items.sort((a, b) => (b.tipo === 'kudos' ? b.fecha : (b.fecha + 1)) - (a.tipo === 'kudos' ? a.fecha : (a.fecha + 1)));
+      // Top: semanas sobresalientes visibles + kudos de esta semana (lunes a hoy)
       const ini = muroInicioSemana(), cuenta = {};
-      MURO.filter(r => (r.fecha || 0) >= ini).forEach(r => { const k = (r.nombre || '').trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1 + ((r.aplausos || []).length >= 5 ? 1 : 0); });
+      calVis.forEach(r => { const k = (r.nombre || '').trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
+      kud.filter(r => (r.fecha || 0) >= ini).forEach(r => { const k = (r.nombre || '').trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
       const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3);
       const medallas = ['🥇', '🥈', '🥉'];
       const yo = SESION.id;
-      const tarjetas = MURO.map(r => {
-          const esCal = r.tipo === 'calidad', cat = esCal ? null : muroCat(r.categoria);
-          const color = esCal ? (r.nota >= 100 ? '#d4a017' : '#f59e0b') : cat.color;
-          const emoji = esCal ? (r.emoji || '⭐') : cat.emoji;
-          const titulo = esCal ? (r.titulo || 'Calidad sobresaliente') : cat.titulo;
+      const tarjetas = items.map(it => {
+          const r = it.r, esCal = it.tipo === 'calidad', cat = esCal ? null : muroCat(r.categoria);
+          const g = esCal ? it.grupo : [r], racha = esCal && g.length > 1, mejor = esCal ? Math.max(...g.map(x => Number(x.nota) || 0)) : 0;
+          const color = esCal ? (mejor >= 100 ? '#d4a017' : '#f59e0b') : cat.color;
+          const emoji = esCal ? (racha ? '🔥' : (r.emoji || '⭐')) : cat.emoji;
+          const titulo = esCal ? (racha ? `Racha de calidad · ${g.length} semanas` : (r.titulo || 'Calidad sobresaliente')) : cat.titulo;
           const aplausos = (r.aplausos || []).length, aplaudi = (r.aplausos || []).includes(yo);
+          const ids = g.map(x => x.id).join(',');
           const puedeBorrar = SESION.r === 'admin' || (!esCal && r.porId && r.porId === SESION.id);
-          const detalle = esCal ? `Nota de calidad <b>${window.esc(r.nota)}</b>/100 · ${window.esc(r.semana || '')}${r.area ? ' · ' + window.esc(r.area) : ''}` : (r.mensaje ? '“' + window.esc(r.mensaje) + '”' : '');
+          const detalle = esCal
+              ? (racha ? `<div class="muro-sems">${g.slice().reverse().map(x => `<span><small>${window.esc(x.semana || '')}</small><b>${window.esc(x.nota)}</b></span>`).join('')}</div>` : `Nota de calidad <b>${window.esc(r.nota)}</b>/100 · ${window.esc(r.semana || '')}`) + (r.area ? `<div style="margin-top:4px;">${window.esc(r.area)}</div>` : '')
+              : (r.mensaje ? '“' + window.esc(r.mensaje) + '”' : '');
           return `<div class="muro-card ${esCal ? 'cal' : ''}" style="--mc:${color};">
-              ${puedeBorrar ? `<button class="muro-del" title="Quitar del muro" onclick="window.borrarReconocimiento('${r.id}')">×</button>` : ''}
+              ${puedeBorrar ? `<button class="muro-del" title="Quitar del muro" onclick="window.borrarReconocimiento('${ids}')">×</button>` : ''}
               <div class="muro-top"><div class="muro-av">${window.esc(muroIniciales(r.nombre))}<span>${window.esc(emoji)}</span></div>
                   <div style="min-width:0;"><div class="muro-nom">${window.esc(r.nombre || '')}</div><div class="muro-tit">${window.esc(titulo)}</div></div></div>
               ${detalle ? `<div class="muro-det">${detalle}</div>` : ''}
-              <div class="muro-pie"><span>${esCal ? '📊 Control de Calidad' : '✍️ ' + window.esc(r.por || '')} · ${window.timeAgo(r.fecha)}</span>
+              <div class="muro-pie"><span>${esCal ? '📊 Control de Calidad' : '✍️ ' + window.esc(r.por || '') + ' · ' + window.timeAgo(r.fecha)}</span>
                   <button class="muro-ap ${aplaudi ? 'on' : ''}" ${aplaudi ? 'disabled' : ''} onclick="window.aplaudirReconocimiento('${r.id}', this)" title="${aplaudi ? 'Ya aplaudiste' : 'Aplaudir'}">👏 <b>${aplausos || ''}</b></button></div>
           </div>`;
       }).join('');
@@ -2126,7 +2157,7 @@
                   ${puede ? `<button class="btn btn-s" style="color:#fff; padding:7px 12px; font-size:12.5px;" onclick="window.abrirDarReconocimiento()">👏 Reconocer a alguien</button>` : ''}
               </div></div>
           ${top.length ? `<div class="muro-topw"><span class="muro-topl">Top de la semana</span>${top.map((t, i) => `<span class="muro-chip">${medallas[i]} ${window.esc(t[0])} <b>${t[1]}</b></span>`).join('')}</div>` : ''}
-          ${MURO.length ? `<div class="muro-row" id="muroRow">${tarjetas}</div>` : `<div class="pt-empty" style="background:#fffaf0; border-color:#fde7b0;"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i><div><b>Todavía no hay reconocimientos</b><span>Sé el primero en reconocer el esfuerzo de alguien del equipo.</span></div></div>`}`;
+          ${items.length ? `<div class="muro-row" id="muroRow">${tarjetas}</div>` : `<div class="pt-empty" style="background:#fffaf0; border-color:#fde7b0;"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i><div><b>Todavía no hay reconocimientos</b><span>Sé el primero en reconocer el esfuerzo de alguien del equipo.</span></div></div>`}`;
       const row = document.getElementById('muroRow'); if (row && scrollPrev) row.scrollLeft = scrollPrev;
   };
   window.aplaudirReconocimiento = async function(id, btn) {
@@ -2134,9 +2165,10 @@
       try { await updateDoc(doc(db, "reconocimientos", id), { aplausos: arrayUnion(SESION.id) }); }
       catch(e) { if (btn) { btn.disabled = false; btn.classList.remove('on'); } window.showToast(window.errorGuardado ? window.errorGuardado(e, 'reconocimientos') : 'No se pudo aplaudir.'); }
   };
-  window.borrarReconocimiento = async function(id) {
-      if (!confirm('¿Quitar este reconocimiento del muro?')) return;
-      try { await deleteDoc(doc(db, "reconocimientos", id)); } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e, 'reconocimientos') : e.message); }
+  window.borrarReconocimiento = async function(ids) {
+      const lista = String(ids).split(',').filter(Boolean);
+      if (!confirm(lista.length > 1 ? `¿Quitar del muro estas ${lista.length} semanas de reconocimiento?` : '¿Quitar este reconocimiento del muro?')) return;
+      try { for (const id of lista) await deleteDoc(doc(db, "reconocimientos", id)); } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e, 'reconocimientos') : e.message); }
   };
   // ---------- Dar reconocimiento ----------
   let MURO_CAT_SEL = 'agil';
@@ -2172,7 +2204,7 @@
   let MURO_EDIT = null, MURO_FILTRO = '', MURO_SOLO_SEL = false;
   window.renderAjsMuro = async function() {
       const box = document.getElementById('ajsViewMuro'); if (!box) return;
-      if (!MURO_EDIT) MURO_EDIT = { umbral: MURO_CFG.activo === false ? 0 : (MURO_CFG.umbral || 95), areas: (MURO_CFG.areas || []).join(', '), ver: new Set(muroLista('verUsuarios')), dar: new Set(muroLista('darUsuarios')) };
+      if (!MURO_EDIT) MURO_EDIT = { umbral: MURO_CFG.activo === false ? 0 : (MURO_CFG.umbral || 95), areas: (MURO_CFG.areas || []).join(', '), ver: new Set(muroLista('verUsuarios')), dar: new Set(muroLista('darUsuarios')), semanasModo: MURO_CFG.semanasModo || 'ultima', semanasElegidas: new Set(MURO_CFG.semanasElegidas || []) };
       if (!box.dataset.listo) {
           box.dataset.listo = '1';
           box.innerHTML = `<div class="card" style="padding:20px; margin-bottom:14px;">
@@ -2185,6 +2217,10 @@
                   <div><label style="font-size:12px; font-weight:700; color:var(--blue);">Solo estas áreas de Calidad <span style="font-weight:500; color:var(--muted);">(separadas por coma; vacío = todas)</span></label>
                       <input id="mcAreas" oninput="window.setMuroEdit('areas', this.value)" placeholder="Ej. Call Center ST, Digital Center" style="width:100%; box-sizing:border-box; margin-top:4px; padding:9px 12px; border:1px solid var(--border-soft); border-radius:10px; font:inherit;">
                       <small style="color:var(--muted); font-size:11px;">Tal como aparecen en la app de Control de Calidad (no importan mayúsculas ni tildes).</small></div>
+              </div>
+              <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-soft);">
+                  <label style="font-size:12px; font-weight:700; color:var(--blue);">Semanas de Calidad que se muestran en el muro</label>
+                  <div id="mcSemanas" style="margin-top:8px;"></div>
               </div></div>
           <div class="card" style="padding:20px;">
               <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
@@ -2203,11 +2239,22 @@
           </div>`;
       }
       document.getElementById('mcUmbral').value = MURO_EDIT.umbral; document.getElementById('mcAreas').value = MURO_EDIT.areas;
+      window.renderAjsMuroSemanas();
       const rolesCon = (DB.roles || []).filter(r => (r.perms || []).includes('rec_view') || (r.perms || []).includes('rec_dar')).map(r => r.nombre);
       document.getElementById('mcRoles').innerHTML = rolesCon.length ? `Además, por rol tienen acceso: <b>${rolesCon.map(window.esc).join(', ')}</b> <span style="color:var(--muted);">(se cambia en Ajustes › Permisos)</span>` : 'Ningún rol tiene el permiso del muro; solo tienen acceso los usuarios que marques aquí (y tú).';
       try { await window.asegurarUsuarios(); } catch(e) {}
       window.renderAjsMuroLista();
   };
+  window.renderAjsMuroSemanas = function() {
+      const box = document.getElementById('mcSemanas'); if (!box || !MURO_EDIT) return;
+      const disp = window.muroSemanasDisponibles(), m = MURO_EDIT.semanasModo;
+      const cuenta = k => MURO.filter(r => r.tipo === 'calidad' && muroSemKey(r) === k).length;
+      const opt = (v, t) => `<label style="display:flex; gap:6px; align-items:center; font-size:13px; cursor:pointer;"><input type="radio" name="mcModo" value="${v}" ${m === v ? 'checked' : ''} onchange="window.setMuroEdit('semanasModo', '${v}')"> ${t}</label>`;
+      box.innerHTML = `<div style="display:flex; gap:16px; flex-wrap:wrap;">${opt('ultima', 'Solo la última semana')}${opt('ultimas2', 'Últimas 2 semanas')}${opt('ultimas4', 'Últimas 4 semanas')}${opt('elegir', 'Elegir semanas')}</div>
+          ${m === 'elegir' ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${disp.length ? disp.map(k => `<button type="button" class="mc-sem ${MURO_EDIT.semanasElegidas.has(k) ? 'sel' : ''}" onclick="window.toggleMuroSemana('${k}')">${k.split('-')[1]} · ${k.split('-')[0]} <small style="opacity:.8;">(${cuenta(k)})</small></button>`).join('') : '<span style="font-size:12.5px; color:var(--muted);">Todavía no hay semanas publicadas por Control de Calidad.</span>'}</div>` : ''}
+          <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">Si una persona sale en varias semanas, se muestra en una sola tarjeta como “Racha de calidad”. Los reconocimientos de líderes siempre se muestran.</div>`;
+  };
+  window.toggleMuroSemana = function(k) { if (MURO_EDIT.semanasElegidas.has(k)) MURO_EDIT.semanasElegidas.delete(k); else MURO_EDIT.semanasElegidas.add(k); window.renderAjsMuroSemanas(); };
   window.renderAjsMuroLista = function() {
       const lista = document.getElementById('mcLista'); if (!lista || !MURO_EDIT) return;
       const f = window.normStr(MURO_FILTRO || '');
@@ -2220,7 +2267,7 @@
               <input type="checkbox" ${MURO_EDIT.dar.has(u.id) ? 'checked' : ''} onchange="window.marcarMuroUsr('dar','${u.id}',this.checked)"></label>`).join('') || '<div style="padding:14px; color:var(--muted); font-size:13px;">No hay usuarios que coincidan.</div>';
       document.getElementById('mcResumen').textContent = `${new Set([...MURO_EDIT.ver, ...MURO_EDIT.dar]).size} usuario(s) ven el muro · ${MURO_EDIT.dar.size} pueden reconocer`;
   };
-  window.setMuroEdit = function(k, v) { if (k === 'filtro') { MURO_FILTRO = v; return window.renderAjsMuroLista(); } if (k === 'solo') { MURO_SOLO_SEL = v; return window.renderAjsMuroLista(); } MURO_EDIT[k] = v; };
+  window.setMuroEdit = function(k, v) { if (k === 'filtro') { MURO_FILTRO = v; return window.renderAjsMuroLista(); } if (k === 'solo') { MURO_SOLO_SEL = v; return window.renderAjsMuroLista(); } MURO_EDIT[k] = v; if (k === 'semanasModo') window.renderAjsMuroSemanas(); };
   window.descartarAjsMuro = function() { MURO_EDIT = null; delete document.getElementById('ajsViewMuro').dataset.listo; window.renderAjsMuro(); };
   window.marcarMuroUsr = function(k, id, on) { if (on) MURO_EDIT[k].add(id); else MURO_EDIT[k].delete(id); if (k === 'dar' && on) MURO_EDIT.ver.add(id); window.renderAjsMuroLista(); };
   window.guardarAjsMuro = async function() {
@@ -2230,7 +2277,7 @@
       const areas = String(MURO_EDIT.areas || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean);
       const btn = document.getElementById('btnGuardarMuroCfg'); btn.disabled = true;
       try {
-          await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95), areas, verUsuarios: [...MURO_EDIT.ver], darUsuarios: [...MURO_EDIT.dar], actualizado: Date.now() }, { merge: true });
+          await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95), areas, verUsuarios: [...MURO_EDIT.ver], darUsuarios: [...MURO_EDIT.dar], semanasModo: MURO_EDIT.semanasModo, semanasElegidas: [...MURO_EDIT.semanasElegidas], actualizado: Date.now() }, { merge: true });
           MURO_EDIT = null; delete document.getElementById('ajsViewMuro').dataset.listo;
           window.logAct('Ajustes', 'Actualizó el Muro de reconocimientos'); window.showToastSuccess('Configuración del muro guardada.');
       } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e) : e.message); }
