@@ -2143,10 +2143,12 @@
           .concat(kud.map(r => ({ tipo: 'kudos', r, fecha: r.fecha || 0 })));
       items.sort((a, b) => (b.tipo === 'kudos' ? b.fecha : (b.fecha + 1)) - (a.tipo === 'kudos' ? a.fecha : (a.fecha + 1)));
       // Top: semanas sobresalientes visibles + kudos de esta semana (lunes a hoy)
-      const ini = muroInicioSemana(), cuenta = {};
-      calVis.forEach(r => { const k = (r.nombre || '').trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
-      kud.filter(r => (r.fecha || 0) >= ini).forEach(r => { const k = (r.nombre || '').trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
-      const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      // Orden: más reconocimientos → mejor nota de Calidad → más aplausos → nombre. Así un empate no queda al azar.
+      const ini = muroInicioSemana(), P = {};
+      const sumar = (r, esCal) => { const k = (r.nombre || '').trim(); if (!k) return; const x = P[k] = P[k] || { n: 0, nota: 0, ap: 0 }; x.n++; if (esCal) x.nota = Math.max(x.nota, Number(r.nota) || 0); x.ap += (r.aplausos || []).length; };
+      calVis.forEach(r => sumar(r, true)); kud.filter(r => (r.fecha || 0) >= ini).forEach(r => sumar(r, false));
+      const top = Object.entries(P).sort((a, b) => b[1].n - a[1].n || b[1].nota - a[1].nota || b[1].ap - a[1].ap || a[0].localeCompare(b[0])).slice(0, 3)
+          .map(([nom, x]) => [nom, x.n > 1 ? `×${x.n}` : (x.nota ? x.nota : '1')]);
       const medallas = ['🥇', '🥈', '🥉'];
       const yo = SESION.id;
       const tarjetas = items.map(it => {
@@ -2176,7 +2178,7 @@
                   ${SESION.r === 'admin' ? `<button class="link-btn" onclick="window.switchModule('ajs'); window.showAjsView('muro')" title="Configurar el muro"><i class="fa-solid fa-gear"></i></button>` : ''}
                   ${puede ? `<button class="btn btn-s" style="color:#fff; padding:7px 12px; font-size:12.5px;" onclick="window.abrirDarReconocimiento()">👏 Reconocer a alguien</button>` : ''}
               </div></div>
-          ${top.length ? `<div class="muro-topw"><span class="muro-topl">Top de la semana</span>${top.map((t, i) => `<span class="muro-chip">${medallas[i]} ${window.esc(t[0])} <b>${t[1]}</b></span>`).join('')}</div>` : ''}
+          ${top.length ? `<div class="muro-topw" title="Ordenado por número de reconocimientos, luego mejor nota de Calidad y luego aplausos"><span class="muro-topl">Top de la semana</span>${top.map((t, i) => `<span class="muro-chip">${medallas[i]} ${window.esc(t[0])} <b>${t[1]}</b></span>`).join('')}</div>` : ''}
           ${items.length ? `<div class="muro-row ${MURO_EXPANDIDO ? 'todo' : ''}" id="muroRow">${tarjetas}</div>${items.length > 4 ? `<button class="link-btn muro-mas ${items.length <= 8 ? 'solo-movil' : ''}" onclick="window.toggleMuroTodo()">${MURO_EXPANDIDO ? 'Ver menos <i class="fa-solid fa-chevron-up"></i>' : `Ver todos (${items.length}) <i class="fa-solid fa-chevron-down"></i>`}</button>` : ''}` : `<div class="pt-empty" style="background:#fffaf0; border-color:#fde7b0;"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i><div><b>Todavía no hay reconocimientos</b><span>Sé el primero en reconocer el esfuerzo de alguien del equipo.</span></div></div>`}`;
   };
   window.aplaudirReconocimiento = async function(id, btn) {
