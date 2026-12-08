@@ -1934,7 +1934,30 @@
       if (!NOTIF_LAST_SEEN) { NOTIF_LAST_SEEN = Date.now() - 3 * 86400000; localStorage.setItem('distelsa_notif_seen_' + SESION.id, String(NOTIF_LAST_SEEN)); }
       try { NOTIF_READ = new Set(JSON.parse(localStorage.getItem('distelsa_notif_read_' + SESION.id) || '[]')); } catch(e) { NOTIF_READ = new Set(); }
   };
-  window.saveNotifRead = function() { try { localStorage.setItem('distelsa_notif_read_' + SESION.id, JSON.stringify([...NOTIF_READ].slice(-300))); } catch(e) {} };
+  window.saveNotifRead = function() { try { localStorage.setItem('distelsa_notif_read_' + SESION.id, JSON.stringify([...NOTIF_READ].slice(-300))); } catch(e) {} window.guardarEstadoUsuario(); };
+  // Lo leído/visto también se guarda en Firebase (un documento por persona en "lecturas"), porque muchos navegadores
+  // de la empresa borran los datos del sitio al cerrarse y entonces volvían a salir avisos y notificaciones ya vistos.
+  let ESTADO_TIMER = null;
+  window.guardarEstadoUsuario = function() {
+      if (!SESION.id || SESION.id === 'master_admin') return;
+      clearTimeout(ESTADO_TIMER);
+      ESTADO_TIMER = setTimeout(() => {
+          setDoc(doc(db, "lecturas", "estado_" + SESION.id), { tipo: 'estado', itemId: 'notif', userId: SESION.id, u: SESION.u || '', read: [...NOTIF_READ].slice(-300), lastSeen: NOTIF_LAST_SEEN || 0, avisosVistos: (window.avisosAlertaVistos ? window.avisosAlertaVistos() : []).slice(-100), fecha: Date.now() }).catch(e => console.warn('estado:', e));
+      }, 2000);
+  };
+  window.mezclarEstadoUsuario = function(est) {
+      if (!est) return;
+      let cambio = false;
+      (est.read || []).forEach(k => { if (!NOTIF_READ.has(k)) { NOTIF_READ.add(k); cambio = true; } });
+      if ((est.lastSeen || 0) > NOTIF_LAST_SEEN) { NOTIF_LAST_SEEN = est.lastSeen; cambio = true; }
+      try {
+          localStorage.setItem('distelsa_notif_read_' + SESION.id, JSON.stringify([...NOTIF_READ].slice(-300)));
+          localStorage.setItem('distelsa_notif_seen_' + SESION.id, String(NOTIF_LAST_SEEN));
+          const k = 'distelsa_avisos_alerta_vistos_' + SESION.id; let v = []; try { v = JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) {}
+          (est.avisosVistos || []).forEach(id => { if (!v.includes(id)) v.push(id); }); localStorage.setItem(k, JSON.stringify(v.slice(-100)));
+      } catch(e) {}
+      if (cambio) { window.updateNotifBadge(); if (NOTIF_DROPDOWN_OPEN) window.renderNotifDropdown(); }
+  };
   window.isNotifUnread = function(n) { return (n.fecha || 0) > NOTIF_LAST_SEEN && !NOTIF_READ.has(n.key); };
   // Al hacer clic en una notificación: se marca como leída y luego se abre.
   window.openNotif = function(idx) {
@@ -3967,9 +3990,10 @@
   window.avisosAlertaVistos = function() {
       let v = []; try { v = JSON.parse(localStorage.getItem(AVM_KEY()) || '[]'); } catch(e) {}
       const legacy = localStorage.getItem('distelsa_last_seen_aviso_' + SESION.id); if (legacy && !v.includes(legacy)) v.push(legacy);
+      const est = MY_READS['estado_notif']; if (est) (est.avisosVistos || []).forEach(id => { if (!v.includes(id)) v.push(id); });
       return v;
   };
-  window.marcarAvisoAlertaVisto = function(id) { try { const v = window.avisosAlertaVistos().filter(x => x !== id); v.push(id); localStorage.setItem(AVM_KEY(), JSON.stringify(v.slice(-100))); } catch(e) {} };
+  window.marcarAvisoAlertaVisto = function(id) { try { const v = window.avisosAlertaVistos().filter(x => x !== id); v.push(id); localStorage.setItem(AVM_KEY(), JSON.stringify(v.slice(-100))); } catch(e) {} window.guardarEstadoUsuario(); };
   window.avisoPideConfirmar = (a) => !!a.reqLectura && SESION.r !== 'admin' && SESION.r !== 'invitado' && !window.lecturaConfirmada('aviso', a);
   window.revisarAlertasAvisos = function() {
       if (!SESION || !SESION.id || !LOAD_STATE.avisos || !READS_LOADED || !window.hasPerm('avi_view')) return;
@@ -4542,6 +4566,7 @@
       if (SESION.id) {
           onSnapshot(query(collection(db, "lecturas"), where("userId", "==", SESION.id)), (snap) => {
               MY_READS = {}; snap.docs.forEach(d => { const x = d.data(); MY_READS[x.tipo + '_' + x.itemId] = x; });
+              window.mezclarEstadoUsuario(MY_READS['estado_notif']);
               window.refreshLecturaBoxes(); window.renderHomeExtras();
               if (!READS_LOADED) { READS_LOADED = true; setTimeout(window.revisarAlertasAvisos, 1200); }
           }, (e) => { console.warn('lecturas:', e); READS_LOADED = true; });
