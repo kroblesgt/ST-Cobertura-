@@ -756,6 +756,9 @@
   .aviso-img-hint { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(10,34,64,0.78); color: white; font-size: 11.5px; font-weight: 600; padding: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; opacity: 0; transition: opacity 0.2s; font-family: inherit; }
   .aviso-img-wrap:hover .aviso-img-hint, .aviso-img-wrap:focus-visible .aviso-img-hint { opacity: 1; }
   .proc-document img, #procViewerContainer .ql-editor img { cursor: zoom-in; }
+  .proc-html-frame { width: 100%; min-height: 60vh; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); border: none; display: block; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--border-soft); }
+  .proc-document:has(.proc-html-frame) { max-width: 1180px; padding: 28px 32px; }
+  @media (max-width: 768px) { .proc-document:has(.proc-html-frame) { padding: 14px 10px; } .proc-html-frame { max-height: calc(100dvh - 120px); } }
   #imgViewer { position: fixed; inset: 0; z-index: 10050; background: rgba(6,18,36,0.97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
   #imgViewer.hidden { display: none !important; }
   .iv-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: white; flex-shrink: 0; }
@@ -4215,6 +4218,7 @@
       if(selectedCard) selectedCard.classList.add('active-file');
   };
 
+  window.esHtmlCompleto = (h) => /<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>]/i.test(String(h || '').slice(0, 4000));
   window.buildProcContentHtml = function(proc) {
       let contentHtml = "";
       if (proc.modo === 'drive') {
@@ -4231,7 +4235,12 @@
           } else { contentHtml = `<div style="text-align:center; padding: 50px; color:#e63946; font-weight:bold;">No hay enlaces válidos para mostrar.</div>`; }
       } else { 
           let claseEditor = proc.modo === 'codigo' ? '' : 'ql-editor';
-          contentHtml = `<div style="margin-bottom: 20px; border-bottom: 2px solid var(--border-soft); padding-bottom: 15px; display:flex; justify-content:space-between; align-items:center;"><h3 style="margin: 0; color: var(--blue); font-size: 24px;">${window.esc(proc.tit)}</h3>${window.getProcHeaderActions(proc)}</div><div class="${claseEditor}" style="padding:0; overflow-y:visible; font-size:15px; color: var(--dark-gray); line-height: 1.6;">${proc.html || ''}</div>`;
+          // Un HTML de página completa (con <html>, <head> o <body>) se muestra aislado en un marco: así sus estilos
+          // no cambian los colores de la intranet y los de la intranet no deforman su diseño.
+          const cuerpo = (proc.modo === 'codigo' && window.esHtmlCompleto(proc.html))
+              ? `<iframe class="proc-html-frame" title="${window.esc(proc.tit)}" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-same-origin" allow="clipboard-write" onload="window.autoAltoIframe(this)" srcdoc="${String(proc.html).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>`
+              : `<div class="${claseEditor}" style="padding:0; overflow-y:visible; font-size:15px; color: var(--dark-gray); line-height: 1.6;">${proc.html || ''}</div>`;
+          contentHtml = `<div style="margin-bottom: 20px; border-bottom: 2px solid var(--border-soft); padding-bottom: 15px; display:flex; justify-content:space-between; align-items:center;"><h3 style="margin: 0; color: var(--blue); font-size: 24px;">${window.esc(proc.tit)}</h3>${window.getProcHeaderActions(proc)}</div>${cuerpo}`;
       }
       if(!proc.html && proc.modo !== 'drive') contentHtml = "<i style='color:var(--mid-gray);'>El documento está vacío.</i>";
       return window.getLecturaBoxHtml('proc', proc) + contentHtml;
