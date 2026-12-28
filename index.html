@@ -1789,7 +1789,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, doc, updateDoc, setDoc, addDoc, deleteDoc, query, orderBy, limit, onSnapshot, writeBatch, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, arrayUnion, arrayRemove, where, increment, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, getDoc, getDocFromServer, doc, updateDoc as fsUpdateDoc, setDoc as fsSetDoc, addDoc as fsAddDoc, deleteDoc as fsDeleteDoc, query, orderBy, limit, onSnapshot, writeBatch as fsWriteBatch, runTransaction, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, arrayUnion, arrayRemove, where, increment, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
   const firebaseConfig = { apiKey: "AIzaSyBsFKRDAYoCjGlr-np2Cqtjb-SIOLznPzY", authDomain: "coberturast-ab44c.firebaseapp.com", projectId: "coberturast-ab44c", storageBucket: "coberturast-ab44c.firebasestorage.app", messagingSenderId: "762980124389", appId: "1:762980124389:web:9d7a8b1ed7c7f259fbb60c" };
@@ -1798,6 +1798,160 @@
   const db = initializeFirestore(app, {
     localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})
   });
+
+  // ================= PAQUETES: AHORRO DE LECTURAS =================
+  // Antes, cada vez que alguien abría la intranet se descargaba documento por documento todo lo de
+  // Cobertura, Técnicos, Encargados, Talleres y módulos (más de 3,000 lecturas por persona y por sesión),
+  // y así se agotaba la cuota gratis de Firebase a media mañana.
+  // Ahora esas colecciones también se guardan "empaquetadas" en pocos documentos (paquetes/<col>__<n>)
+  // y cada navegador guarda una copia local. Al abrir solo se lee paquetes/meta (1 lectura) y se descarga
+  // únicamente la parte que cambió. Las colecciones originales siguen siendo la fuente de verdad: cada
+  // escritura actualiza también su paquete, y el administrador los reconstruye solos una vez al día.
+  const PAQ_COLS = ['coberturas', 'tecnicos', 'encargados', 'talleres', 'talleres_politicas', 'modulos_data'];
+  const PAQ_MAX = 700000;          // caracteres por parte (el límite de un documento de Firestore es ~1 MB)
+  const PAQ_DIA = 86400000;
+  const Paq = { meta: null, metaListo: false, datos: {}, oyentes: {}, directos: {}, pendientes: {}, timers: {}, construyendo: {} };
+  window.Paq = Paq;
+  const paqRef = (id) => doc(db, 'paquetes', id);
+  const paqVer = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const colDeRef = (ref) => { const seg = (ref && ref.path || '').split('/'); return seg.length === 2 && PAQ_COLS.includes(seg[0]) ? seg[0] : null; };
+
+  // Copia local (IndexedDB) para no volver a descargar lo que no cambió.
+  const paqIdb = (() => { let p = null; const abrir = () => p || (p = new Promise((res, rej) => { try { const r = indexedDB.open('intranet_paquetes', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+      return {
+          leer: async (k) => { try { const d = await abrir(); return await new Promise(res => { const t = d.transaction('p').objectStore('p').get(k); t.onsuccess = () => res(t.result || null); t.onerror = () => res(null); }); } catch { return null; } },
+          guardar: async (k, v) => { try { const d = await abrir(); await new Promise(res => { const t = d.transaction('p', 'readwrite'); t.objectStore('p').put(v, k); t.oncomplete = res; t.onerror = res; }); } catch {} },
+      }; })();
+
+  const paqSnap = (filas) => ({ docs: filas.map(f => { const { id, ...resto } = f; return { id, data: () => resto }; }), size: filas.length, empty: !filas.length, docChanges: () => [] });
+  const paqAvisar = (col) => { const filas = (Paq.datos[col]?.partes || []).flat(); (Paq.oyentes[col] || []).forEach(o => { try { o.cb(paqSnap(filas)); } catch (e) { console.error('paquete ' + col, e); } }); };
+  const paqFilas = (col) => (Paq.datos[col]?.partes || []).flat();
+
+  // Trae solo las partes cuya versión cambió.
+  async function paqSincronizar(col) {
+      const m = Paq.meta?.[col]; if (!m || !Array.isArray(m.v)) return false;
+      let local = Paq.datos[col] || (await paqIdb.leer(col)) || { v: [], partes: [] };
+      const partes = [];
+      for (let i = 0; i < m.v.length; i++) {
+          if (local.v[i] === m.v[i] && Array.isArray(local.partes[i])) { partes[i] = local.partes[i]; continue; }
+          let snap; try { snap = await getDocFromServer(paqRef(`${col}__${i}`)); } catch (e) { snap = await getDoc(paqRef(`${col}__${i}`)); }
+          if (!snap.exists()) return false;
+          partes[i] = JSON.parse(snap.data().d || '[]');
+      }
+      Paq.datos[col] = { v: m.v.slice(), partes };
+      paqIdb.guardar(col, Paq.datos[col]);
+      return true;
+  }
+
+  // Lectura directa de la colección (como antes). Solo se usa si su paquete todavía no existe.
+  function paqDirecto(col) {
+      if (Paq.directos[col]) return;
+      Paq.directos[col] = onSnapshot(collection(db, col), (snap) => {
+          const filas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          Paq.datos[col] = { v: [], partes: [filas] };
+          (Paq.oyentes[col] || []).forEach(o => o.cb(snap));
+          if (SESION.r === 'admin' && !Paq.meta?.[col] && !Paq.construyendo[col]) paqConstruir(col, filas);
+      }, (e) => (Paq.oyentes[col] || []).forEach(o => o.err && o.err(e)));
+  }
+  function paqCerrarDirecto(col) { if (Paq.directos[col]) { Paq.directos[col](); delete Paq.directos[col]; } }
+
+  // Arma el paquete completo a partir de las filas (lo hace el administrador; no cuesta lecturas).
+  async function paqConstruir(col, filas) {
+      Paq.construyendo[col] = true;
+      try {
+          const partes = [[]]; let largo = 2;
+          for (const f of filas) {
+              const t = JSON.stringify(f).length + 1;
+              if (t > PAQ_MAX) { console.warn(`paquete ${col}: el registro ${f.id} es demasiado grande; esta colección se sigue leyendo directo.`); return false; }
+              if (largo + t > PAQ_MAX) { partes.push([]); largo = 2; }
+              partes[partes.length - 1].push(f); largo += t;
+          }
+          const v = partes.map(paqVer);
+          for (let i = 0; i < partes.length; i++) await fsSetDoc(paqRef(`${col}__${i}`), { d: JSON.stringify(partes[i]), v: v[i] });
+          await fsSetDoc(paqRef('meta'), { [col]: { v, construido: Date.now(), total: filas.length } }, { merge: true });
+          return true;
+      } catch (e) { console.warn('No se pudo armar el paquete ' + col, e); return false; }
+      finally { Paq.construyendo[col] = false; }
+  }
+  // Reconstrucción desde la colección original (administrador, una vez al día o tras importar muchos datos).
+  window.paqReconstruir = async (col) => {
+      if (Paq.construyendo[col]) return false; Paq.construyendo[col] = true;
+      try { const snap = await getDocs(collection(db, col)); Paq.construyendo[col] = false; return await paqConstruir(col, snap.docs.map(d => ({ id: d.id, ...d.data() }))); }
+      catch (e) { Paq.construyendo[col] = false; console.warn('No se pudo reconstruir ' + col, e); return false; }
+  };
+
+  // Después de escribir en una colección empaquetada se actualiza su paquete con los documentos tocados.
+  function paqTocar(col, id) {
+      if (!Paq.meta?.[col]) return;
+      (Paq.pendientes[col] = Paq.pendientes[col] || new Set()).add(id);
+      clearTimeout(Paq.timers[col]); Paq.timers[col] = setTimeout(() => paqAplicar(col), 400);
+  }
+  async function paqAplicar(col) {
+      const ids = [...(Paq.pendientes[col] || [])]; delete Paq.pendientes[col]; if (!ids.length) return;
+      try {
+          if (ids.length > 60) { await window.paqReconstruir(col); return; }
+          const frescos = {};
+          for (const id of ids) { const s = await getDocFromServer(doc(db, col, id)).catch(() => getDoc(doc(db, col, id))); frescos[id] = s.exists() ? { id, ...s.data() } : null; }
+          await runTransaction(db, async (tx) => {
+              const ms = await tx.get(paqRef('meta')); const m = ms.exists() ? ms.data()[col] : null;
+              if (!m || !Array.isArray(m.v)) return;
+              const n = m.v.length; const partes = []; const leidas = new Set();
+              const leer = async (i) => { if (!leidas.has(i)) { leidas.add(i); const ps = await tx.get(paqRef(`${col}__${i}`)); partes[i] = ps.exists() ? JSON.parse(ps.data().d || '[]') : []; } return partes[i]; };
+              const donde = (id) => (Paq.datos[col]?.partes || []).findIndex(p => p && p.some(f => f.id === id));
+              const v = m.v.slice(); const cambiadas = new Set();
+              for (const id of ids) {
+                  let i = donde(id); let parte = i >= 0 ? await leer(i) : null; let k = parte ? parte.findIndex(f => f.id === id) : -1;
+                  if (k < 0) { for (let j = 0; j < n && k < 0; j++) { parte = await leer(j); k = parte.findIndex(f => f.id === id); if (k >= 0) i = j; } }
+                  if (k >= 0) { if (frescos[id]) parte[k] = frescos[id]; else parte.splice(k, 1); cambiadas.add(i); }
+                  else if (frescos[id]) { const u = v.length - 1; const ult = await leer(u); ult.push(frescos[id]); cambiadas.add(u); }
+              }
+              for (const i of cambiadas) {
+                  let txt = JSON.stringify(partes[i]);
+                  if (txt.length > PAQ_MAX && partes[i].length > 1) { // la última parte se llenó: se abre una nueva
+                      const mitad = partes[i].splice(Math.ceil(partes[i].length / 2)); const j = v.length; partes[j] = mitad; v[j] = paqVer();
+                      tx.set(paqRef(`${col}__${j}`), { d: JSON.stringify(mitad), v: v[j] }); txt = JSON.stringify(partes[i]);
+                  }
+                  v[i] = paqVer(); tx.set(paqRef(`${col}__${i}`), { d: txt, v: v[i] });
+              }
+              if (cambiadas.size) tx.set(paqRef('meta'), { [col]: { ...m, v } }, { merge: true });
+          });
+      } catch (e) { console.warn('No se pudo actualizar el paquete ' + col + '; se reconstruirá.', e); if (SESION.r === 'admin') window.paqReconstruir(col).catch(() => {}); }
+  }
+
+  // Igual que onSnapshot(collection(db, col), cb), pero leyendo del paquete.
+  Paq.escuchar = (col, cb, err) => {
+      (Paq.oyentes[col] = Paq.oyentes[col] || []).push({ cb, err });
+      paqIdb.leer(col).then(local => { if (local && !Paq.datos[col] && !Paq.directos[col]) { Paq.datos[col] = local; paqAvisar(col); } });
+      if (Paq.metaListo) paqDecidir(col);
+      if (!Paq._meta) {
+          Paq._meta = onSnapshot(paqRef('meta'), async (s) => {
+              Paq.meta = s.exists() ? s.data() : {}; Paq.metaListo = true;
+              for (const c of Object.keys(Paq.oyentes)) await paqDecidir(c);
+          }, (e) => { console.warn('paquetes/meta', e); Paq.metaListo = true; Object.keys(Paq.oyentes).forEach(paqDirecto); });
+      }
+  };
+  async function paqDecidir(col) {
+      const m = Paq.meta?.[col];
+      if (!m) { paqDirecto(col); return; }
+      const antes = (Paq.datos[col]?.v || []).join();
+      const ok = await paqSincronizar(col).catch(e => { console.warn('paquete ' + col, e); return false; });
+      if (!ok) { paqDirecto(col); return; }
+      if (Paq.directos[col]) { paqCerrarDirecto(col); paqAvisar(col); }
+      else if (antes !== Paq.datos[col].v.join() || !Paq._avisado?.[col]) { (Paq._avisado = Paq._avisado || {})[col] = true; paqAvisar(col); }
+      if (SESION.r === 'admin' && Date.now() - (m.construido || 0) > PAQ_DIA && !Paq.construyendo[col]) window.paqReconstruir(col);
+  }
+
+  // Escrituras: hacen lo mismo que antes y además avisan al paquete.
+  const updateDoc = async (ref, ...a) => { const r = await fsUpdateDoc(ref, ...a); const c = colDeRef(ref); if (c) paqTocar(c, ref.id); return r; };
+  const setDoc = async (ref, ...a) => { const r = await fsSetDoc(ref, ...a); const c = colDeRef(ref); if (c) paqTocar(c, ref.id); return r; };
+  const deleteDoc = async (ref) => { const r = await fsDeleteDoc(ref); const c = colDeRef(ref); if (c) paqTocar(c, ref.id); return r; };
+  const addDoc = async (colRef, data) => { const r = await fsAddDoc(colRef, data); const c = colDeRef(r); if (c) paqTocar(c, r.id); return r; };
+  const writeBatch = (d) => {
+      const b = fsWriteBatch(d); const tocados = [];
+      const w = { set: (ref, ...a) => { b.set(ref, ...a); tocados.push(ref); return w; }, update: (ref, ...a) => { b.update(ref, ...a); tocados.push(ref); return w; }, delete: (ref) => { b.delete(ref); tocados.push(ref); return w; },
+          commit: async () => { const r = await b.commit(); tocados.forEach(ref => { const c = colDeRef(ref); if (c) paqTocar(c, ref.id); }); return r; } };
+      return w;
+  };
 
   // ================= ADMINISTRADOR (FIREBASE AUTHENTICATION) =================
   // El rol de administrador ya NO se toma del campo "r" de la colección usuarios (cualquiera podía editarlo).
@@ -3748,7 +3902,7 @@
           if(CURRENT_MODULE.startsWith('dyn_') && CURRENT_DYN_CONFIG) { const updated = DB.configModulos.find(m => m.id === CURRENT_DYN_CONFIG.id); if(updated) { CURRENT_DYN_CONFIG = updated; window.renderDynData(); } }
       }); 
   }
-  function listenToDynData() { onSnapshot(collection(db, "modulos_data"), (snapshot) => { DB.dynData = snapshot.docs.map(d => ({ id: d.id, ...d.data() })); LOAD_STATE.dyn = true; if(CURRENT_MODULE.startsWith('dyn_')) window.renderDynData(); }); }
+  function listenToDynData() { Paq.escuchar("modulos_data", (snapshot) => { DB.dynData = snapshot.docs.map(d => ({ id: d.id, ...d.data() })); LOAD_STATE.dyn = true; if(CURRENT_MODULE.startsWith('dyn_')) window.renderDynData(); }); }
 
   window.renderDynPermsUi = function() {
       const container = document.getElementById('dynPermsContainer');
@@ -4543,9 +4697,9 @@
   window.saveColors = async function() { const btnSave = document.getElementById('btnSaveColors'); btnSave.disabled = true; btnSave.innerHTML = "Guardando..."; const data = { "Cobertura": document.getElementById('colCob').value, "Sin Cobertura": document.getElementById('colSinCob').value, "Consultar": document.getElementById('colCon').value, "Sin Datos": document.getElementById('colSinDat').value }; try { await setDoc(doc(db, "configuracion", "colores_cobertura"), data, { merge: true }); window.logAct("Ajustes", "Editar", "Colores de cobertura actualizados"); window.showToastSuccess("Colores guardados"); } catch(e) { alert("Error al guardar los colores"); } btnSave.disabled = false; btnSave.innerHTML = '<i class="fa-solid fa-save"></i> Guardar Colores'; };
 
   // ================= MÓDULOS ESTÁTICOS ORIGINALES =================
-  function listenToCoberturas() { onSnapshot(collection(db, "coberturas"), (snap) => { DB_RAW.cob = snap.docs.map(d => ({ id: d.id, ...d.data() })); DB.cob = DB_RAW.cob.filter(x => window.ambKey(x.ambienteId) === window.effectiveAmb('cob')); LOAD_STATE.cob = true; if(CURRENT_MODULE === 'cob') window.renderTable(); }); }
-  function listenToTecnicos() { onSnapshot(collection(db, "tecnicos"), (snap) => { DB_RAW.tec = snap.docs.map(d => ({ id: d.id, ...d.data() })); DB.tec = DB_RAW.tec.filter(x => window.ambKey(x.ambienteId) === window.effectiveAmb('tec')); LOAD_STATE.tec = true; if(CURRENT_MODULE === 'tec') window.renderTecnicosTable(); }); }
-  function listenToEncargados() { onSnapshot(collection(db, "encargados"), (snap) => { DB_RAW.enc = snap.docs.map(d => ({ id: d.id, ...d.data() })); DB.enc = DB_RAW.enc.filter(x => window.ambKey(x.ambienteId) === window.effectiveAmb('enc')); LOAD_STATE.enc = true; if(CURRENT_MODULE === 'enc') window.renderEncargadosTable(); }); }
+  function listenToCoberturas() { Paq.escuchar("coberturas", (snap) => { DB_RAW.cob = snap.docs.map(d => ({ id: d.id, ...d.data() })); DB.cob = DB_RAW.cob.filter(x => window.ambKey(x.ambienteId) === window.effectiveAmb('cob')); LOAD_STATE.cob = true; if(CURRENT_MODULE === 'cob') window.renderTable(); }); }
+  function listenToTecnicos() { Paq.escuchar("tecnicos", (snap) => { DB_RAW.tec = snap.docs.map(d => ({ id: d.id, ...d.data() })); DB.tec = DB_RAW.tec.filter(x => window.ambKey(x.ambienteId) === window.effectiveAmb('tec')); LOAD_STATE.tec = true; if(CURRENT_MODULE === 'tec') window.renderTecnicosTable(); }); }
+  function listenToEncargados() { Paq.escuchar("encargados", (snap) => { DB_RAW.enc = snap.docs.map(d => ({ id: d.id, ...d.data() })); DB.enc = DB_RAW.enc.filter(x => window.ambKey(x.ambienteId) === window.effectiveAmb('enc')); LOAD_STATE.enc = true; if(CURRENT_MODULE === 'enc') window.renderEncargadosTable(); }); }
 
   window.renderTable = function(r=false) { 
     if (r) PAGE = 1; const tbody = document.getElementById('tableBody'); if (!LOAD_STATE.cob) { tbody.innerHTML = `<tr><td colspan="6"><div class="spinner-container"><div class="spinner"></div><div class="loading-text">Cargando coberturas...</div></div></td></tr>`; return; }
@@ -5096,8 +5250,8 @@
       window.filtrarTalleresAmb(); window.renderTalleres();
   };
   window.listenToTalleres = function() {
-      onSnapshot(collection(db, "talleres"), (snap) => { TAL_RAW = snap.docs.map(d => ({ id: d.id, ...d.data() })); window.filtrarTalleresAmb(); TAL_LOADED = true; if (window.talAbierto()) window.renderTalleres(); }, (e) => { console.warn('talleres:', e); TAL_LOADED = true; if (window.talAbierto()) window.renderTalleres(); });
-      onSnapshot(collection(db, "talleres_politicas"), (snap) => { TAL_POL_RAW = snap.docs.map(d => ({ id: d.id, ...d.data() })); window.filtrarTalleresAmb(); if (window.talAbierto()) window.renderTalleres(); if (!document.getElementById('modalPoliticas').classList.contains('hidden')) window.renderPoliticas(); }, (e) => console.warn('talleres_politicas:', e));
+      Paq.escuchar("talleres", (snap) => { TAL_RAW = snap.docs.map(d => ({ id: d.id, ...d.data() })); window.filtrarTalleresAmb(); TAL_LOADED = true; if (window.talAbierto()) window.renderTalleres(); }, (e) => { console.warn('talleres:', e); TAL_LOADED = true; if (window.talAbierto()) window.renderTalleres(); });
+      Paq.escuchar("talleres_politicas", (snap) => { TAL_POL_RAW = snap.docs.map(d => ({ id: d.id, ...d.data() })); window.filtrarTalleresAmb(); if (window.talAbierto()) window.renderTalleres(); if (!document.getElementById('modalPoliticas').classList.contains('hidden')) window.renderPoliticas(); }, (e) => console.warn('talleres_politicas:', e));
       let tmr; document.getElementById('rtQ').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(window.renderTalleres, 90); });
       document.getElementById('rtQ').addEventListener('keydown', (e) => { if (e.key === 'Escape') window.limpiarBusquedaTal(); });
       // La pestaña nueva queda debajo de Directorio aunque la persona ya haya reordenado su menú.
