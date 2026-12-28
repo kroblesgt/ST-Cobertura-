@@ -916,7 +916,7 @@
     <div class="brand-logo"><i class="fa-solid fa-headset"></i></div>
     <h3 style="color:var(--blue); margin:0 0 4px; font-size: 22px;">ST Call Center</h3>
     <p style="font-size:13px; color:var(--muted); margin:0 0 24px;">Inicia sesión para entrar a la intranet</p>
-    <input id="txtUser" class="inp" placeholder="Tu Usuario (o correo si eres administrador)">
+    <input id="txtUser" class="inp" placeholder="Tu correo o tu usuario">
     <input id="txtPass" type="password" class="inp" placeholder="Contraseña">
     <button id="btnLogin" onclick="window.login()" class="btn btn-p" style="width:100%; height: 45px; font-size: 14px; margin-top: 10px;">INGRESAR</button>
     <p style="font-size: 13px; margin: 20px 0 0 0;">¿No tienes cuenta? <a href="#" onclick="window.toggleAuthBoxes(true)" style="color: var(--light-blue); font-weight: bold; text-decoration: none;">Regístrate aquí</a></p>
@@ -1804,7 +1804,8 @@
   // Solo es administrador quien inicia sesión con Firebase Authentication usando uno de estos correos.
   // Para agregar otro administrador: créalo en Firebase > Authentication y agrega su correo aquí Y en las reglas de Firestore.
   const auth = getAuth(app);
-  const ADMIN_EMAILS = ['krobles@distelsa.com.gt'];
+  // keven.roblesgt@gmail.com es el administrador. krobles@distelsa.com.gt queda de respaldo mientras se unifican las cuentas.
+  const ADMIN_EMAILS = ['keven.roblesgt@gmail.com', 'krobles@distelsa.com.gt'];
   window.isAdminEmail = (e) => ADMIN_EMAILS.includes((e || '').toLowerCase().trim());
 
   let DB = { cob: [], tec: [], enc: [], proc: [], avisos: [], configModulos: [], dynData: [], roles: [], logs: [], ambientes: [] };
@@ -3091,8 +3092,12 @@
     if (u.includes('@')) {
       try {
         const cred = await signInWithEmailAndPassword(auth, u, p);
-        if (!window.isAdminEmail(cred.user.email)) { await signOut(auth); alert("Esta cuenta no tiene permisos de administrador."); }
-        else { await window.iniciarSesionAdmin(cred.user); return; }
+        if (window.isAdminEmail(cred.user.email)) { await window.iniciarSesionAdmin(cred.user); return; }
+        // Asesores con acceso dado desde Accesos ST: su documento de usuarios lleva el UID de su cuenta.
+        const q = await getDocs(query(collection(db, "usuarios"), where("authUid", "==", cred.user.uid)));
+        const uDoc = q.docs[0];
+        if (!uDoc || uDoc.data().r === 'pendiente') { await signOut(auth); alert(uDoc ? "Tu acceso a la Intranet está desactivado. Consulta con tu líder." : "Tu correo todavía no tiene acceso a la Intranet. Pide a tu líder que te lo active."); }
+        else { await window.iniciarSesionUsuario(uDoc, false, null); return; }
       } catch(e) {
         if (e && e.code === 'auth/network-request-failed') alert("Fallo de red: no se pudo conectar con Firebase.");
         else if (e && e.code === 'auth/too-many-requests') alert("Demasiados intentos. Espera unos minutos e intenta de nuevo.");
@@ -3116,7 +3121,14 @@
       if (uDoc && check.ok) {
         if(uData.r === 'pendiente') { alert("Tu cuenta está en estado PENDIENTE. Pide al admin que te apruebe."); } 
         else if(uData.r === 'admin') { alert("El administrador ahora inicia sesión con su correo y contraseña."); } 
-        else {
+        else { await window.iniciarSesionUsuario(uDoc, check.legacy, p); return; }
+      } else { alert("Datos incorrectos. Verifica bien tu usuario y contraseña."); }
+    } catch(e) { alert("Fallo de red: El firewall bloqueó la conexión a la base de datos."); } 
+    btn.innerText = 'INGRESAR'; btn.disabled = false;
+  };
+  // Arranca la sesión de un asesor (por usuario y clave, o por correo con Firebase Authentication).
+  window.iniciarSesionUsuario = async function(uDoc, legacy, p) {
+            const uData = uDoc.data();
             const token = Math.random().toString(36).substring(2) + Date.now().toString(36);
             // Antes, "lider" se convertía siempre en "agente" (regla vieja). Ahora solo si NO existe un rol llamado "lider".
             let rolFinal = uData.r;
@@ -3126,13 +3138,9 @@
             localStorage.setItem('distelsa_pro_fb', JSON.stringify(SESION));
             // El rol no se reescribe aquí: las reglas de Firestore no lo permiten y haría fallar todo el guardado.
             let updatePayload = { token: token, lastActive: Date.now(), ultimoAcceso: Date.now() };
-            if (check.legacy) { updatePayload.p = await window.hashPassword(p); } // migración silenciosa a hash
+            if (legacy) { updatePayload.p = await window.hashPassword(p); } // migración silenciosa a hash
             updateDoc(doc(db, "usuarios", uDoc.id), updatePayload).catch(e => console.log("Login offline")); 
-            window.startApp(); return;
-        }
-      } else { alert("Datos incorrectos. Verifica bien tu usuario y contraseña."); }
-    } catch(e) { alert("Fallo de red: El firewall bloqueó la conexión a la base de datos."); } 
-    btn.innerText = 'INGRESAR'; btn.disabled = false;
+            window.startApp();
   };
 
   window.iniciarSesionAdmin = async function(user) {
@@ -3667,7 +3675,7 @@
   };
   window.renderUserList = function() { const c = document.getElementById('userListContainer'); const q = document.getElementById('searchUserBox').value; let f = DB_USERS; if (SESION.r !== 'admin') f = f.filter(u => u.r !== 'admin'); const k = window.ambKey(AMBIENTE_ACTUAL); f = f.filter(u => u.r === 'admin' || u.r === 'pendiente' || window.userAmbList(u).includes(k)); if (q) f = f.filter(u => window.matchSearch(`${u.u} ${u.r}`, q)); f.sort((a, b) => { if (a.r === 'pendiente' && b.r !== 'pendiente') return -1; if (a.r !== 'pendiente' && b.r === 'pendiente') return 1; return (a.u||"").localeCompare(b.u||""); }); c.innerHTML = f.map(u => { const isP = u.r === 'pendiente'; const ambList = window.userAmbList(u); const ambNoms = ambList.map(id => id ? (DB.ambientes.find(x=>x.id===id)||{nombre:'?'}).nombre : 'Principal').join(', ') || 'Principal'; const borrable = u.r !== 'admin' && !u.authUid && u.id !== SESION.id; return `<div class="user-row ${USR_SEL.has(u.id) ? 'sel' : ''}" style="${isP ? 'background:#ffe3e3; border-left:5px solid #e63946;' : ''}"><div style="display:flex; align-items:center; min-width:0;">${borrable ? `<input type="checkbox" class="usr-chk" ${USR_SEL.has(u.id) ? 'checked' : ''} onchange="window.selUsuario('${u.id}', this.checked)">` : '<span style="width:28px; flex-shrink:0;"></span>'}<div><b style="color:var(--blue);">${window.esc(u.u)}</b> <br><small style="text-transform:uppercase; font-weight:bold; color: ${isP?'#e63946':'var(--light-blue)'}">${u.r}</small> <small style="color:var(--mid-gray); font-weight:bold;"><i class="fa-solid fa-building"></i> ${ambNoms}</small>${window.muroBadgeUsuario ? window.muroBadgeUsuario(u.id) : ''}</div></div><div><button onclick="window.editUser('${u.id}')" class="btn btn-p" style="padding:4px"><i class="fa-solid fa-pencil"></i></button> <button onclick="window.deleteUser('${u.id}')" class="btn btn-d" style="padding:4px"><i class="fa-solid fa-trash"></i></button></div></div>`; }).join('') || `<p align="center" style="padding:15px; color:var(--mid-gray);">No hay usuarios</p>`; USR_VISIBLES = f.filter(u => u.r !== 'admin' && !u.authUid && u.id !== SESION.id).map(u => u.id); const vis = new Set(f.map(u => u.id)); [...USR_SEL].forEach(id => { if (!DB_USERS.some(x => x.id === id)) USR_SEL.delete(id); }); window.actualizarBarraUsuarios(); };
   window.submitUser = async function() { const u = window.limpiarUser(document.getElementById('uUser').value), p = document.getElementById('uPass').value.trim(), r = document.getElementById('uRol').value; if (u && DB_USERS.some(x => x.id !== EDITING_USER_ID && window.normUser(x.u) === window.normUser(u))) return alert(`Ya existe un usuario "${u}" (sin contar mayúsculas ni espacios). Usa otro nombre o edita el existente.`); let ambs = window.getCheckedValues('uAmbList'); if(ambs.length === 0) ambs = [window.ambKey(AMBIENTE_ACTUAL)]; if(!u) return; if(EDITING_USER_ID) { let payload = { u, r, ambs, a: ambs[0] }; if(p) payload.p = await window.hashPassword(p); await updateDoc(doc(db, "usuarios", EDITING_USER_ID), payload); await window.guardarMuroUsuario(EDITING_USER_ID); window.logAct("Usuarios", "Editar", "Usuario editado: " + u); } else { if(!p && r !== 'invitado' && r !== 'pendiente') return alert("La contraseña es obligatoria para un usuario nuevo."); const nuevo = await addDoc(collection(db, "usuarios"), { u, p: p ? await window.hashPassword(p) : '', r, ambs, a: ambs[0], createdAt: Date.now() }); await window.guardarMuroUsuario(nuevo.id); window.logAct("Usuarios", "Crear", "Nuevo usuario: " + u); } window.clearUserForm(); };
-  window.editUser = function(id) { const u = DB_USERS.find(x => x.id === id); if(!u) return; if(u.authUid) return alert("La cuenta de administrador se gestiona en Firebase > Authentication, no desde aquí."); EDITING_USER_ID = id; document.getElementById('uUser').value = u.u; document.getElementById('uPass').value = ''; document.getElementById('uPass').placeholder = 'Dejar en blanco para no cambiarla'; window.renderUserAmbienteSelect(); window.setCheckedValues('uAmbList', window.userAmbList(u)); window.updateRolesSelect(); document.getElementById('uRol').value = u.r; window.cargarMuroUsuario(id); document.getElementById('btnUserAction').innerHTML = '<i class="fa-solid fa-save"></i>'; }; window.clearUserForm = function() { EDITING_USER_ID = null; document.getElementById('uUser').value = ''; document.getElementById('uPass').value = ''; document.getElementById('uPass').placeholder = 'Clave'; document.getElementById('uRol').value = 'agente'; if(document.getElementById('uAmbList')) window.renderUserAmbienteSelect(); window.cargarMuroUsuario(null); document.getElementById('btnUserAction').innerHTML = '<i class="fa-solid fa-plus"></i>'; }; window.deleteUser = async function(id) { if(confirm("¿Eliminar usuario?")) { const u = DB_USERS.find(x => x.id === id); await deleteDoc(doc(db, "usuarios", id)); window.quitarMuroUsuario(id); window.logAct("Usuarios", "Eliminar", "Usuario eliminado: " + (u?u.u:'')); } };
+  window.editUser = function(id) { const u = DB_USERS.find(x => x.id === id); if(!u) return; if(u.authUid) return alert(u.r === 'admin' ? "La cuenta de administrador se gestiona en Firebase > Authentication, no desde aquí." : "Esta persona entra con su correo y se administra desde Accesos ST (rol, clave y baja)."); EDITING_USER_ID = id; document.getElementById('uUser').value = u.u; document.getElementById('uPass').value = ''; document.getElementById('uPass').placeholder = 'Dejar en blanco para no cambiarla'; window.renderUserAmbienteSelect(); window.setCheckedValues('uAmbList', window.userAmbList(u)); window.updateRolesSelect(); document.getElementById('uRol').value = u.r; window.cargarMuroUsuario(id); document.getElementById('btnUserAction').innerHTML = '<i class="fa-solid fa-save"></i>'; }; window.clearUserForm = function() { EDITING_USER_ID = null; document.getElementById('uUser').value = ''; document.getElementById('uPass').value = ''; document.getElementById('uPass').placeholder = 'Clave'; document.getElementById('uRol').value = 'agente'; if(document.getElementById('uAmbList')) window.renderUserAmbienteSelect(); window.cargarMuroUsuario(null); document.getElementById('btnUserAction').innerHTML = '<i class="fa-solid fa-plus"></i>'; }; window.deleteUser = async function(id) { if(confirm("¿Eliminar usuario?")) { const u = DB_USERS.find(x => x.id === id); await deleteDoc(doc(db, "usuarios", id)); window.quitarMuroUsuario(id); window.logAct("Usuarios", "Eliminar", "Usuario eliminado: " + (u?u.u:'')); } };
 
   // ================= NOMBRES DE MÓDULOS DEL SISTEMA =================
   function listenToSysMods() { onSnapshot(doc(db, "configuracion", "nombres_modulos"), (docSnap) => { if (docSnap.exists()) { Object.assign(SYS_MOD_NAMES, docSnap.data()); } window.updateSysModUI(); }); }
