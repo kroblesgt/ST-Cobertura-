@@ -717,6 +717,25 @@
   .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 10050; overflow: hidden; }
   .confeti i { position: absolute; top: -14px; left: var(--x); width: 8px; height: 13px; background: var(--c); border-radius: 2px; animation: confeti var(--t) ease-in forwards; animation-delay: var(--d); }
   @keyframes confeti { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); } }
+  /* ---- Aviso de felicitación semanal (solo quien ve el muro) ---- */
+  .felz { max-width: 460px; width: 94vw; padding: 0 !important; overflow: hidden; text-align: center; border-radius: 22px !important; }
+  .felz-top { position: relative; padding: 30px 24px 34px; color: #fff; background: radial-gradient(120% 90% at 50% 0%, #ffd36b 0%, #f59e0b 42%, #c2410c 100%); }
+  .felz-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: #fff; border-radius: 22px 22px 0 0; }
+  .felz-copa { font-size: 58px; line-height: 1; display: inline-block; filter: drop-shadow(0 6px 10px rgba(120,53,15,.35)); animation: felzCopa 1.1s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes felzCopa { from { transform: scale(.3) rotate(-18deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .felz-top h3 { margin: 10px 0 4px; font-size: 24px; letter-spacing: -.01em; text-shadow: 0 2px 6px rgba(120,53,15,.35); }
+  .felz-top p { margin: 0; font-size: 13px; font-weight: 600; opacity: .95; }
+  .felz-body { padding: 8px 22px 22px; }
+  .felz-yo { margin: 4px 0 14px; padding: 10px 12px; border-radius: 12px; background: #fff7e6; border: 1.5px dashed #f59e0b; color: #8a4b00; font-weight: 700; font-size: 14px; }
+  .felz-lista { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; text-align: left; }
+  .felz-it { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #eef2f6; }
+  .felz-it.yo { background: #fff3d6; border-color: #f8c45a; }
+  .felz-med { width: 26px; text-align: center; font-size: 18px; }
+  .felz-nom { flex: 1; min-width: 0; font-weight: 700; color: var(--blue); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .felz-nota { font-weight: 800; color: #b45309; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .felz-msg { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: #334155; white-space: pre-line; }
+  .felz-btns { display: flex; gap: 8px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .felz-btns .btn { min-width: 150px; }
   @media (max-width: 600px) { .muro-row { grid-template-columns: 1fr; } }
   /* ---- Inicio limpio: una sola lista "Para ti" + columna lateral ---- */
   .home-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -1649,6 +1668,20 @@
     </div>
   </div>
 </div>
+<div id="modalFelicitacion" class="modal-backdrop hidden" style="z-index: 10040;" onclick="if (event.target === this) window.cerrarFelicitacion()">
+  <div class="modal felz" role="dialog" aria-modal="true" aria-labelledby="felzTit">
+    <div class="felz-top"><span class="felz-copa">🏆</span><h3 id="felzTit">¡Felicitaciones, equipo!</h3><p id="felzSub"></p></div>
+    <div class="felz-body">
+      <div id="felzYo" class="felz-yo hidden"></div>
+      <div id="felzLista" class="felz-lista"></div>
+      <p id="felzMsg" class="felz-msg"></p>
+      <div class="felz-btns">
+        <button class="btn btn-s" style="color:#fff;" onclick="window.cerrarFelicitacion()">¡Vamos por más! 💪</button>
+        <button class="btn btn-o" onclick="window.otraVezConfeti()">🎉 Otra vez</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="modalQuiz" class="modal-backdrop hidden" style="z-index: 10001;">
   <div class="modal" style="max-width: 560px;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:16px;">
@@ -2363,7 +2396,7 @@
       const q = query(collection(db, "reconocimientos"), where("fecha", ">=", Date.now() - 21 * 86400000), orderBy("fecha", "desc"), limit(80));
       onSnapshot(q, (snap) => {
           MURO = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          window.renderMuro(); window.revisarMiReconocimiento();
+          window.renderMuro(); if (!window.revisarFelicitacion()) window.revisarMiReconocimiento();
       }, (e) => { console.warn('reconocimientos:', e); MURO = []; window.renderMuro(); });
   };
   const muroSemN = r => Number(String(r.semana || '').replace(/\D/g, '')) || 0;
@@ -2503,7 +2536,7 @@
   let MURO_EDIT = null, MURO_FILTRO = '', MURO_SOLO_SEL = false;
   window.renderAjsMuro = async function() {
       const box = document.getElementById('ajsViewMuro'); if (!box) return;
-      if (!MURO_EDIT) MURO_EDIT = { umbral: MURO_CFG.activo === false ? 0 : (MURO_CFG.umbral || 95), areas: (MURO_CFG.areas || []).join(', '), ver: new Set(muroLista('verUsuarios')), dar: new Set(muroLista('darUsuarios')), semanasModo: MURO_CFG.semanasModo || 'ultima', semanasElegidas: new Set(MURO_CFG.semanasElegidas || []) };
+      if (!MURO_EDIT) MURO_EDIT = { umbral: MURO_CFG.activo === false ? 0 : (MURO_CFG.umbral || 95), areas: (MURO_CFG.areas || []).join(', '), ver: new Set(muroLista('verUsuarios')), dar: new Set(muroLista('darUsuarios')), semanasModo: MURO_CFG.semanasModo || 'ultima', semanasElegidas: new Set(MURO_CFG.semanasElegidas || []), aviso: felzCfg().activo !== false, avisoMensaje: felzCfg().mensaje };
       if (!box.dataset.listo) {
           box.dataset.listo = '1';
           box.innerHTML = `<div class="card" style="padding:20px; margin-bottom:14px;">
@@ -2521,6 +2554,14 @@
                   <label style="font-size:12px; font-weight:700; color:var(--blue);">Semanas de Calidad que se muestran en el muro</label>
                   <div id="mcSemanas" style="margin-top:8px;"></div>
               </div></div>
+          <div class="card" style="padding:20px; margin-bottom:14px;">
+              <h4 style="margin:0 0 4px; color:var(--blue);">🎉 Aviso de felicitación</h4>
+              <p style="margin:0 0 12px; color:var(--muted); font-size:12.5px;">Cuando llegan al muro las notas de una semana nueva, quienes ven el muro reciben una vez un aviso con confeti: los destacados (nota mínima de arriba) y este mensaje. A quien sale en la lista se le felicita por su nombre.</p>
+              <label style="display:flex; gap:8px; align-items:center; font-size:13px; cursor:pointer; margin-bottom:10px;"><input type="checkbox" id="mcAviso" onchange="window.setMuroEdit('aviso', this.checked)"> Mostrar el aviso cada semana</label>
+              <label style="font-size:12px; font-weight:700; color:var(--blue);">Mensaje para todo el equipo</label>
+              <textarea id="mcAvisoMsg" rows="3" maxlength="400" oninput="window.setMuroEdit('avisoMensaje', this.value)" style="width:100%; box-sizing:border-box; margin-top:4px; padding:9px 12px; border:1px solid var(--border-soft); border-radius:10px; font:inherit; resize:vertical;"></textarea>
+              <button class="btn btn-o" style="margin-top:10px;" onclick="window.mostrarFelicitacion(window.datosFelicitacion(), true)">👀 Ver vista previa</button>
+          </div>
           <div class="card" style="padding:20px;">
               <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
                   <div><h4 style="margin:0; color:var(--blue);">Usuarios con acceso</h4><div id="mcResumen" style="font-size:12.5px; color:var(--muted); margin-top:2px;"></div></div>
@@ -2537,7 +2578,7 @@
               <button class="btn btn-o" onclick="window.descartarAjsMuro()">Descartar cambios</button>
           </div>`;
       }
-      document.getElementById('mcUmbral').value = MURO_EDIT.umbral; document.getElementById('mcAreas').value = MURO_EDIT.areas;
+      document.getElementById('mcUmbral').value = MURO_EDIT.umbral; document.getElementById('mcAreas').value = MURO_EDIT.areas; document.getElementById('mcAviso').checked = MURO_EDIT.aviso; document.getElementById('mcAvisoMsg').value = MURO_EDIT.avisoMensaje;
       window.renderAjsMuroSemanas();
       const rolesCon = (DB.roles || []).filter(r => (r.perms || []).includes('rec_view') || (r.perms || []).includes('rec_dar')).map(r => r.nombre);
       document.getElementById('mcRoles').innerHTML = rolesCon.length ? `Además, por rol tienen acceso: <b>${rolesCon.map(window.esc).join(', ')}</b> <span style="color:var(--muted);">(se cambia en Ajustes › Permisos)</span>` : 'Ningún rol tiene el permiso del muro; solo tienen acceso los usuarios que marques aquí (y tú).';
@@ -2576,7 +2617,7 @@
       const areas = String(MURO_EDIT.areas || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean);
       const btn = document.getElementById('btnGuardarMuroCfg'); btn.disabled = true;
       try {
-          await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95), areas, verUsuarios: [...MURO_EDIT.ver], darUsuarios: [...MURO_EDIT.dar], semanasModo: MURO_EDIT.semanasModo, semanasElegidas: [...MURO_EDIT.semanasElegidas], actualizado: Date.now() }, { merge: true });
+          await setDoc(doc(db, "configuracion", "reconocimientos"), { activo: n > 0, umbral: n > 0 ? Math.round(n) : (MURO_CFG.umbral || 95), areas, verUsuarios: [...MURO_EDIT.ver], darUsuarios: [...MURO_EDIT.dar], semanasModo: MURO_EDIT.semanasModo, semanasElegidas: [...MURO_EDIT.semanasElegidas], aviso: { activo: !!MURO_EDIT.aviso, mensaje: String(MURO_EDIT.avisoMensaje || '').trim().slice(0, 400) || FELZ_MSG }, actualizado: Date.now() }, { merge: true });
           MURO_EDIT = null; delete document.getElementById('ajsViewMuro').dataset.listo;
           window.logAct('Ajustes', 'Actualizó el Muro de reconocimientos'); window.showToastSuccess('Configuración del muro guardada.');
       } catch(e) { alert(window.errorGuardado ? window.errorGuardado(e) : e.message); }
@@ -2601,10 +2642,67 @@
           window.showToastSuccess(`🎉 ¡Te reconocieron! ${esCal ? (nuevo.titulo || 'Calidad sobresaliente') + ' (' + nuevo.nota + '/100)' : cat.emoji + ' ' + cat.titulo + (nuevo.por ? ' · de ' + nuevo.por : '')}`);
       }, 1500);
   };
+  // ---------- Aviso de felicitación semanal ----------
+  // Cuando Calidad publica en el muro las notas de una semana nueva, quien tiene el muro activo ve una vez un aviso
+  // con confeti: los destacados de esa semana y un mensaje para todos. Sin lecturas extra: usa lo que el muro ya trajo.
+  const FELZ_MSG = 'Gracias por cada llamada atendida con dedicación. Cada detalle cuenta: el saludo, la escucha y el cierre.\nSigamos sumando, ¡esta semana vamos por más! 💪';
+  const felzCfg = () => ({ activo: true, mensaje: FELZ_MSG, ...(MURO_CFG.aviso || {}) });
+  const felzCorto = n => { const t = String(n || '').trim().split(/\s+/).filter(Boolean); return t.length >= 4 ? t[0] + ' ' + t[2] : t.length === 3 ? t[0] + ' ' + t[1] : t.join(' '); };
+  const felzRango = (anio, n) => {
+      const ene4 = new Date(anio, 0, 4), lun = new Date(anio, 0, 4 - ((ene4.getDay() + 6) % 7) + (n - 1) * 7), dom = new Date(lun); dom.setDate(lun.getDate() + 6);
+      const m = d => d.toLocaleDateString('es-GT', { month: 'short' }).replace('.', '');
+      return lun.getMonth() === dom.getMonth() ? `${lun.getDate()} al ${dom.getDate()} ${m(dom)}` : `${lun.getDate()} ${m(lun)} al ${dom.getDate()} ${m(dom)}`;
+  };
+  window.datosFelicitacion = function() {
+      const cal = MURO.filter(r => r.tipo === 'calidad'), k = window.muroSemanasDisponibles(cal)[0];
+      if (!k) return null;
+      const umbral = Number(MURO_CFG.umbral) || 95;
+      const mejor = {};
+      cal.filter(r => muroSemKey(r) === k && (Number(r.nota) || 0) >= umbral).forEach(r => { const x = window.normStr(r.nombre || ''); if (!mejor[x] || Number(r.nota) > Number(mejor[x].nota)) mejor[x] = r; });
+      const lista = Object.values(mejor).sort((a, b) => Number(b.nota) - Number(a.nota) || String(a.nombre).localeCompare(String(b.nombre)));
+      if (!lista.length) return null;
+      const [anio, sem] = k.split('-');
+      return { k, lista, anio: Number(anio), n: muroSemN({ semana: sem }) };
+  };
+  window.mostrarFelicitacion = function(d, vistaPrevia) {
+      if (!d) { window.showToast('Todavía no hay notas de Calidad en el muro para armar el aviso.'); return false; }
+      const cfg = vistaPrevia && MURO_EDIT && MURO_EDIT.avisoMensaje !== undefined ? { ...felzCfg(), mensaje: MURO_EDIT.avisoMensaje } : felzCfg();
+      const mios = d.lista.filter(r => window.esMiReconocimiento(r));
+      document.getElementById('felzSub').textContent = `Notas de Calidad · Semana ${d.n} · ${felzRango(d.anio, d.n)}`;
+      const yo = document.getElementById('felzYo');
+      yo.textContent = mios.length ? `🎉 ¡Estás en la lista con ${Math.round(Number(mios[0].nota))} puntos! Gracias por tu excelente trabajo.` : '';
+      yo.classList.toggle('hidden', !mios.length);
+      const med = ['🥇', '🥈', '🥉'];
+      let pos = 0, ant = null;
+      document.getElementById('felzLista').innerHTML = d.lista.map((r, i) => {
+          const nota = Math.round(Number(r.nota)); if (nota !== ant) { pos = i; ant = nota; }
+          return `<div class="felz-it ${mios.includes(r) ? 'yo' : ''}"><span class="felz-med">${med[pos] || '⭐'}</span><span class="felz-nom" title="${window.esc(r.nombre || '')}">${window.esc(felzCorto(r.nombre))}</span><span class="felz-nota">${nota}</span></div>`;
+      }).join('');
+      document.getElementById('felzMsg').textContent = String(cfg.mensaje || FELZ_MSG);
+      document.getElementById('modalFelicitacion').classList.remove('hidden');
+      window.lanzarConfeti(); setTimeout(window.lanzarConfeti, 900);
+      // Quien sale en la lista ya lo ve aquí: no se repite el aviso «¡Te reconocieron!» de esas notas.
+      if (mios.length && SESION.id) { let v = []; try { v = JSON.parse(localStorage.getItem('distelsa_rec_vistos_' + SESION.id) || '[]'); } catch(e) {}
+          d.lista.filter(r => mios.includes(r)).forEach(r => { if (!v.includes(r.id)) v.push(r.id); }); try { localStorage.setItem('distelsa_rec_vistos_' + SESION.id, JSON.stringify(v.slice(-60))); } catch(e) {} }
+      return true;
+  };
+  window.revisarFelicitacion = function() {
+      if (!SESION.id || !window.puedeVerMuro() || MURO_CFG.activo === false || felzCfg().activo === false) return false;
+      const d = window.datosFelicitacion(); if (!d) return false;
+      const clave = 'distelsa_felz_' + SESION.id;
+      let visto = ''; try { visto = localStorage.getItem(clave) || ''; } catch(e) {}
+      if (visto >= d.k) return false;
+      try { localStorage.setItem(clave, d.k); } catch(e) {}
+      setTimeout(() => window.mostrarFelicitacion(d), 1200);
+      return true;
+  };
+  window.cerrarFelicitacion = function() { document.getElementById('modalFelicitacion').classList.add('hidden'); };
+  window.otraVezConfeti = function() { window.lanzarConfeti(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('modalFelicitacion'); if (m && !m.classList.contains('hidden')) window.cerrarFelicitacion(); } });
   window.lanzarConfeti = function() {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const c = document.createElement('div'); c.className = 'confeti'; const cols = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#facc15'];
-      let h = ''; for (let i = 0; i < 70; i++) h += `<i style="--x:${Math.round(Math.random() * 100)}vw; --c:${cols[i % cols.length]}; --t:${(2.2 + Math.random() * 1.8).toFixed(2)}s; --d:${(Math.random() * .6).toFixed(2)}s; --r:${Math.round(Math.random() * 720 - 360)}deg; --dx:${Math.round(Math.random() * 160 - 80)}px"></i>`;
+      let h = ''; for (let i = 0; i < 110; i++) h += `<i style="--x:${Math.round(Math.random() * 100)}vw; --c:${cols[i % cols.length]}; --t:${(2.2 + Math.random() * 1.8).toFixed(2)}s; --d:${(Math.random() * .6).toFixed(2)}s; --r:${Math.round(Math.random() * 720 - 360)}deg; --dx:${Math.round(Math.random() * 160 - 80)}px"></i>`;
       c.innerHTML = h; document.body.appendChild(c); setTimeout(() => c.remove(), 4800);
   };
 
